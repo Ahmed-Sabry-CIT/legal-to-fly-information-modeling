@@ -1,2 +1,48 @@
-# legal-to-fly-information-modeling
-Relational database design (ERD, 3NF schema, SQL DDL, and compliance queries) for an Airline Crew Rostering &amp; Regulatory Compliance system.
+Legal to Fly: Airline Crew Rostering
+An Information Modeling and Relational Database Design project modeling an operational Airline Crew Rostering & Regulatory Compliance System. The database ensures every flight leg is staffed by qualified crew members while enforcing aviation duty-time, rest-period, and home-base regulations during dynamic operational disruptions (swaps, sick leaves, and reassignments).
+📋 Problem Overview
+Airline operations require assigning pilots and cabin crew to multi-leg flights while strictly adhering to aviation safety regulations and operational constraints:
+ * Qualification Verification: Crew members must hold active, non-expired qualifications matching the assigned aircraft type, required languages, and medical clearance standards.
+ * Duty & Rest Compliance: Assignments must respect maximum flight/duty hour limits, minimum mandatory rest windows between duty periods, and home-base constraints.
+ * Dynamic Roster Disruptions: Crew members frequently swap flights, call in sick, or receive mid-month reassignments. Operations management requires immediate visibility into rule violations and eligible replacement candidates.
+🏗️ Core Domain Entities & Scope
+The conceptual E-R and 3NF relational schema models the following core domains:
+| Domain Area | Entities & Concepts Modeled |
+|---|---|
+| Personnel & Credentials | Crew members, operational ranks (e.g., Captain, First Officer, Purser, Flight Attendant), home bases, and qualifications (aircraft type ratings, language proficiencies, medical clearances) tracked with issue and expiry dates. |
+| Flight Operations | Flights, individual flight legs (origin, destination, scheduled/actual departure & arrival), aircraft types, and required crew positions per leg. |
+| Rostering & Compliance | Duty periods, crew-to-leg assignments, flight swaps, crew absences (sick leave, training, vacation), and business rules governing duty limits and rest intervals (documenting database-level vs. application-level enforcement). |
+🔍 Key Validation Queries
+The relational implementation and test dataset are designed to answer core operational and compliance queries (alongside extended analytical queries):
+ * Qualified & Rested Replacement Candidates: Identify crew members qualified for a given aircraft type A who have at least 12 hours of rest prior to flight leg L.
+ * Understaffed Flight Legs: Detect scheduled flight legs with missing or unfilled required crew positions.
+ * Expiring Qualifications Alert: Flag crew members whose required qualifications expire within 30 days and who hold active roster assignments beyond that expiry date.
+ * Extended Operational Queries (8+ Total): Additional queries covering duty-hour accumulation per duty period, swap audit trails, absence impact analysis, and home-base turnaround compliance.
+📦 Project Deliverables & Repository Structure
+This repository organizes all four required project deliverables:
+legal-to-fly-rostering/
+├── docs/
+│   ├── solution_document.md      # Problem analysis, 10+ client interview Q&As, assumptions, entity/relationship definitions, design trade-offs
+│   ├── er_diagram.png            # Conceptual E-R diagram & 3NF relational schema notation
+│   ├── normalization.md          # Step-by-step normalization (UNF → 1NF → 2NF → 3NF) from raw operational forms
+│   └── problems_faced.md         # Log of 5+ modeling/implementation problems, root causes, fixes, and lessons learned
+├── sql/
+│   ├── 01_schema_ddl.sql         # Clean 3NF DDL script with primary keys, foreign keys, CHECK constraints, and triggers
+│   ├── 02_seed_data.sql          # Sample test data (15+ rows per main table, including edge & violation cases)
+│   └── 03_queries.sql            # 8+ verification and compliance queries
+├── outputs/
+│   └── query_results.txt         # Logged execution results proving query correctness on test data
+└── README.md
+
+🚀 Quick Start
+ * Create the Schema: Execute sql/01_schema_ddl.sql in your target RDBMS to initialize all 3NF tables, keys, and integrity constraints.
+ * Load Sample Data: Run sql/02_seed_data.sql to populate realistic crew rosters, qualifications, legs, swaps, absences, and boundary test cases.
+ * Run Verification Queries: Execute sql/03_queries.sql and compare outputs against outputs/query_results.txt.
+📌 Project Guidelines & Verification Checklist
+ * [x] Client Interview & Assumptions: At least 10 clarifying client questions documented alongside explicit modeling assumptions.
+ * [x] 3NF Normalization: Two raw operational forms normalized step-by-step to Third Normal Form (3NF).
+ * [x] Business Rule Enforcement Matrix: Explicit documentation of where each rest, duty-hour, and qualification rule is enforced (DDL constraints, triggers, or query/application layer).
+ * [x] Edge-Case Test Coverage: Minimum 15 records in primary tables covering expired medicals/ratings, insufficient rest windows, overlapping swaps, and missing leg positions.
+
+
+
