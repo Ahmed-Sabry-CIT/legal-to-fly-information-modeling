@@ -1,0 +1,17 @@
+@startuml
+skinparam shadowing false
+title Legal to Fly — Client Assumptions and Rule Enforcement
+legend
+|= ID |= Rule |= Assumption or baseline |= Enforcement |
+| R01 | Valid records | Positive headcount and valid intervals | DDL checks, FKs and unique keys |
+| R02 | Rest and overlap | 12 h release-to-report; active duties do not overlap | Exclusion constraint + transactional rest check |
+| R03 | Cumulative duty | Cap, window and activity credits pending Q3–4 | Transactional calculation + audit query |
+| R04 | Credentials | Applicable credentials cover the full leg in the draft | Transactional eligibility check + expiry audit |
+| R05 | Staffing and rank | Required positions staffed before publication | Uniqueness + transactional staffing check |
+| R06 | Duty coverage | Leg fits within the assigned crew duty | FKs + transactional interval check |
+| R07 | Home base | Duty versus trip scope pending Q5–6 | Transactional policy check + mismatch audit |
+| R08 | Sick calls | Save absence and flag affected future assignments | Transactional flagging + replacement check |
+| R09 | Roster swaps | Apply an approved exchange atomically | Transactional validation and approval |
+| R10 | Schedule changes | Recheck assignments after operational changes | Transactional exception flagging + release check |
+endlegend
+@enduml
