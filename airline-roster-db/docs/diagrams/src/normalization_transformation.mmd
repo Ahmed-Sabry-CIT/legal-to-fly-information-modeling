@@ -1,0 +1,40 @@
+%% Legal to Fly — Normalization Transformation Diagram (UNF to 3NF)
+%% Author: Saeed Nadeem Saeed Shaarawy (931230139)
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i normalization_transformation.mmd -o ../normalization_transformation.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","lineColor":"#334155","primaryTextColor":"#334155","clusterBkg":"#FFFFFF","clusterBorder":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+flowchart TB
+  accTitle: Normalization Transformation UNF to 3NF
+  accDescr: Two raw operational forms decomposed step by step into sixteen third-normal-form relations.
+
+  subgraph FA["Form A — Monthly Crew Roster Sheet"]
+    direction TB
+    A0["UNF — ROSTER_RAW<br/>repeating leg_1..leg_n group<br/>qualifications list in one cell"]
+    A1["1NF — ROSTER_1NF, CREW_QUAL_1NF<br/>one leg per row, one credential per row<br/>atomic values only"]
+    A2["2NF — CREW, FLIGHT_LEG, DUTY, ASSIGNMENT, CREW_QUAL<br/>remove partial dependencies on crew_no and on leg key"]
+    A3["3NF — ranks, bases, airports, crew_members<br/>flights, flight_legs, aircraft_types, crew_positions<br/>required_positions, duty_periods, leg_assignments<br/>qualification_types, crew_qualifications"]
+    A0 -->|"1NF: remove repeating groups"| A1
+    A1 -->|"2NF: split by part of the key"| A2
+    A2 -->|"3NF: remove transitive dependencies"| A3
+  end
+
+  subgraph FB["Form B — Flight Leg Qualification Matrix"]
+    direction TB
+    B0["UNF — LEG_MATRIX_RAW<br/>capt_req, fo_req, purser_req, fa_req columns<br/>assigned_crew and qualified_crew text cells"]
+    B1["1NF — LEG_REQ_1NF, LEG_ASSIGN_1NF<br/>LEG_LANG_1NF, CREW_QUAL_1NF<br/>one position, placement or language per row"]
+    B2["2NF — FLIGHT_LEG, LEG_REQUIREMENT, CREW, DUTY<br/>PLACEMENT, LANG_REQ, QUAL<br/>remove partial dependencies on crew and leg"]
+    B3["3NF — flights, flight_legs, airports, aircraft_types<br/>crew_positions, required_positions, ranks, crew_members<br/>duty_periods, leg_assignments<br/>qualification_types, crew_qualifications"]
+    B0 -->|"1NF: remove repeating position and language groups"| B1
+    B1 -->|"2NF: split by part of the key"| B2
+    B2 -->|"3NF: remove transitive dependencies"| B3
+  end
+
+  A3 --> MERGE["Conceptual model — 16 relations in 3NF<br/>every determinant is a candidate key<br/>lossless join on candidate keys"]
+  B3 --> MERGE
+  MERGE --> DOC["Proof and step tables: docs/normalization.md<br/>Crow's Foot model: docs/diagrams/er_conceptual.svg"]
+
+  classDef stepA fill:#F8FAFC,stroke:#334155,stroke-width:2px,color:#334155;
+  classDef stepB fill:#F8FAFC,stroke:#334155,stroke-width:2px,color:#334155;
+  classDef final fill:#FFFFFF,stroke:#2563EB,stroke-width:2px,color:#2563EB;
+  class A0,A1,A2,A3 stepA;
+  class B0,B1,B2,B3 stepB;
+  class MERGE,DOC final;

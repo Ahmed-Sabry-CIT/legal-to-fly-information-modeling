@@ -1,0 +1,134 @@
+%% Legal to Fly — Conceptual E-R Diagram (Crow's Foot)
+%% Author: Saeed Nadeem Saeed Shaarawy (931230139)
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i er_conceptual.mmd -o ../er_conceptual.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","primaryColor":"#F8FAFC","primaryBorderColor":"#334155","primaryTextColor":"#334155","lineColor":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+erDiagram
+  accTitle: Legal to Fly Conceptual E-R Diagram
+  accDescr: Sixteen entities covering crew, qualifications, flights, duty periods, assignments, absences and swaps.
+
+  RANKS {
+    int rank_id PK
+    varchar rank_code UK "business code"
+    varchar rank_name
+  }
+  AIRPORTS {
+    int airport_id PK
+    varchar airport_code UK "IATA or ICAO code"
+    varchar airport_name
+  }
+  BASES {
+    int base_id PK
+    varchar base_code UK
+    int airport_id FK
+  }
+  CREW_MEMBERS {
+    int crew_member_id PK
+    varchar employee_no UK
+    varchar full_name
+    int rank_id FK
+    int home_base_id FK
+  }
+  AIRCRAFT_TYPES {
+    int aircraft_type_id PK
+    varchar type_code UK
+    varchar family
+  }
+  QUALIFICATION_TYPES {
+    int qualification_type_id PK
+    varchar qual_code UK
+    varchar qual_name
+    int aircraft_type_id FK "nullable for medical and language"
+  }
+  CREW_QUALIFICATIONS {
+    int crew_qualification_id PK
+    int crew_member_id FK
+    int qualification_type_id FK
+    varchar issuer
+    varchar issuance_ref
+    date issue_date
+    date expiry_date
+  }
+  CREW_POSITIONS {
+    int crew_position_id PK
+    varchar position_code UK
+    varchar position_name
+  }
+  FLIGHTS {
+    int flight_id PK
+    varchar carrier_code
+    varchar flight_no
+    date operating_date
+    int occurrence_no
+  }
+  FLIGHT_LEGS {
+    int flight_leg_id PK
+    int flight_id FK
+    int leg_seq
+    int dep_airport_id FK
+    int arr_airport_id FK
+    int aircraft_type_id FK
+    timestamptz sched_dep_ts
+    timestamptz sched_arr_ts
+    timestamptz actual_dep_ts "nullable"
+    timestamptz actual_arr_ts "nullable"
+  }
+  REQUIRED_POSITIONS {
+    int required_position_id PK
+    int flight_leg_id FK
+    int crew_position_id FK
+    int min_count "CHECK min_count > 0"
+  }
+  DUTY_PERIODS {
+    int duty_period_id PK
+    int crew_member_id FK
+    timestamptz report_ts
+    timestamptz release_ts
+  }
+  LEG_ASSIGNMENTS {
+    int leg_assignment_id PK
+    int duty_period_id FK
+    int required_position_id FK
+    int assignment_version
+    varchar status
+  }
+  ABSENCES {
+    int absence_id PK
+    int crew_member_id FK
+    varchar absence_type
+    timestamptz start_ts
+    timestamptz end_ts
+    varchar report_ref UK
+  }
+  ROSTER_SWAPS {
+    int roster_swap_id PK
+    varchar swap_ref UK
+    timestamptz requested_ts
+    varchar status
+  }
+  SWAP_ITEMS {
+    int swap_item_id PK
+    int roster_swap_id FK
+    int outgoing_assignment_id FK
+    int replacement_assignment_id FK "null until approval"
+  }
+
+  RANKS ||--o{ CREW_MEMBERS : "classifies"
+  AIRPORTS ||--o{ BASES : "hosts"
+  BASES ||--o{ CREW_MEMBERS : "home base of"
+  RANKS ||--o{ CREW_POSITIONS : "eligible for"
+  AIRCRAFT_TYPES |o--o{ QUALIFICATION_TYPES : "typed as"
+  QUALIFICATION_TYPES ||--o{ CREW_QUALIFICATIONS : "categorizes"
+  CREW_MEMBERS ||--o{ CREW_QUALIFICATIONS : "holds"
+  FLIGHTS ||--|{ FLIGHT_LEGS : "contains"
+  AIRPORTS ||--o{ FLIGHT_LEGS : "departure of"
+  AIRPORTS ||--o{ FLIGHT_LEGS : "arrival of"
+  AIRCRAFT_TYPES ||--o{ FLIGHT_LEGS : "planned for"
+  FLIGHT_LEGS ||--o{ REQUIRED_POSITIONS : "requires"
+  CREW_POSITIONS ||--o{ REQUIRED_POSITIONS : "specifies role"
+  CREW_MEMBERS ||--o{ DUTY_PERIODS : "works"
+  DUTY_PERIODS ||--o{ LEG_ASSIGNMENTS : "contains"
+  REQUIRED_POSITIONS ||--o{ LEG_ASSIGNMENTS : "filled by"
+  CREW_MEMBERS ||--o{ ABSENCES : "reports"
+  ROSTER_SWAPS ||--|{ SWAP_ITEMS : "contains"
+  LEG_ASSIGNMENTS ||--o{ SWAP_ITEMS : "outgoing version"
+  LEG_ASSIGNMENTS |o--o{ SWAP_ITEMS : "replacement version"
