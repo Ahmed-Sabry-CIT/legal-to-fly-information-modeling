@@ -1,0 +1,60 @@
+%% Legal to Fly — Weak Entity and Ternary Relationship Resolution (Chen notation)
+%% Author: Saeed Nadeem Saeed Shaarawy (931230139)
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i weak_entity_resolution.mmd -o ../weak_entity_resolution.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","lineColor":"#334155","primaryTextColor":"#334155","clusterBkg":"#FFFFFF","clusterBorder":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+flowchart TB
+  accTitle: Weak Entity and Ternary Relationship Resolution
+  accDescr: Duty period and swap item as weak entities, and the ternary ASSIGNS relationship resolved into leg_assignments.
+
+  subgraph W1["Part 1 — Weak entity: DUTY_PERIOD"]
+    direction TB
+    CREW["CREW_MEMBER<br/>entity<br/>crew_member_id PK"]
+    DUTY{{"DUTY_PERIOD<br/>weak entity<br/>partial key report_ts"}}
+    WORKS{"WORKS<br/>identifying relationship"}
+    CREW --- WORKS
+    WORKS --- DUTY
+    R1["Final relation<br/>duty_periods(duty_period_id PK,<br/>crew_member_id FK, report_ts, release_ts)<br/>UNIQUE(crew_member_id, report_ts)"]
+    DUTY --> R1
+  end
+
+  subgraph W2["Part 2 — Weak entity: SWAP_ITEM"]
+    direction TB
+    SWAP["ROSTER_SWAP<br/>entity<br/>roster_swap_id PK"]
+    ITEM{{"SWAP_ITEM<br/>weak entity<br/>partial key outgoing assignment"}}
+    CONTAINS{"CONTAINS<br/>identifying relationship"}
+    SWAP --- CONTAINS
+    CONTAINS --- ITEM
+    R2["Final relation<br/>swap_items(swap_item_id PK, roster_swap_id FK,<br/>outgoing_assignment_id FK, replacement_assignment_id FK)<br/>UNIQUE(roster_swap_id, outgoing_assignment_id)"]
+    ITEM --> R2
+  end
+
+  subgraph W3["Part 3 — Ternary relationship resolution"]
+    direction TB
+    C["CREW_MEMBER"]
+    L["FLIGHT_LEG"]
+    P["CREW_POSITION"]
+    TERN{"ASSIGNS<br/>ternary relationship"}
+    C --- TERN
+    L --- TERN
+    P --- TERN
+    TERN --> ASSOC["LEG_ASSIGNMENT<br/>associative entity<br/>leg_assignment_id PK<br/>assignment_version, status"]
+    ASSOC --> REQ["REQUIRED_POSITION<br/>leg position and minimum headcount<br/>required_position_id PK<br/>UNIQUE(flight_leg_id, crew_position_id)"]
+    ASSOC --> DUTYREF["DUTY_PERIOD<br/>report and release window<br/>duty_period_id PK"]
+    REQ --> NOTE1["Why: min_count > 1 needs one placement row per person.<br/>A leg can be short of crew, so requirement and placement are separate."]
+    ASSOC --> NOTE2["Why: a swap changes a placement, not a crew member.<br/>assignment_version keeps the audit trail."]
+  end
+
+  classDef entity fill:#F8FAFC,stroke:#334155,stroke-width:2px,color:#334155;
+  classDef weak fill:#F8FAFC,stroke:#334155,stroke-width:4px,stroke-dasharray:4 2,color:#334155;
+  classDef rel fill:#FFFFFF,stroke:#334155,stroke-width:2px,color:#334155;
+  classDef assoc fill:#F8FAFC,stroke:#2563EB,stroke-width:2px,color:#2563EB;
+  classDef note fill:#FFFFFF,stroke:#94A3B8,stroke-width:1px,color:#334155;
+
+  W1 ~~~ W2
+  W2 ~~~ W3
+
+  class CREW,SWAP,C,L,P entity;
+  class DUTY,ITEM weak;
+  class WORKS,CONTAINS,TERN rel;
+  class R1,R2,ASSOC,REQ,DUTYREF assoc;
+  class NOTE1,NOTE2 note;
