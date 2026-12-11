@@ -34,6 +34,11 @@ legal-to-fly-rostering/
 │   └── query_results.txt         # Logged execution results proving query correctness on test data
 └── README.md
 
+🧩 Conceptual Model & Normalization
+ * Conceptual E-R model: `airline-roster-db/docs/conceptual_er_model.md` — 16 entities, keys, cardinalities, weak and associative entities, rule mapping.
+ * Normalization proof: `airline-roster-db/docs/normalization.md` — UNF to 3NF on the Monthly Crew Roster Sheet and the Flight Leg Qualification Matrix.
+ * Diagrams (SVG + Mermaid source in `docs/diagrams/src/`): `er_conceptual.svg`, `normalization_transformation.svg`, `weak_entity_resolution.svg`.
+
 🚀 Quick Start
  * Create the Schema: Execute sql/01_schema_ddl.sql in your target RDBMS to initialize all 3NF tables, keys, and integrity constraints.
  * Load Sample Data: Run sql/02_seed_data.sql to populate realistic crew rosters, qualifications, legs, swaps, absences, and boundary test cases.
