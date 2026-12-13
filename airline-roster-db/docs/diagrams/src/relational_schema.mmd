@@ -1,0 +1,164 @@
+%% Legal to Fly — Logical Relational Schema Diagram (PK/FK Dependency Map)
+%% Author: Shehab Hossam El-Din Helmy Mohamed (931230153)
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i relational_schema.mmd -o ../relational_schema.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","primaryColor":"#F8FAFC","primaryBorderColor":"#334155","primaryTextColor":"#334155","lineColor":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+erDiagram
+  accTitle: Legal to Fly Logical Relational Schema Diagram (PK/FK Dependency Map)
+  accDescr: Seventeen 3NF PostgreSQL tables showing data types, nullability, primary keys, composite keys, candidate keys, foreign keys, and referential actions.
+
+  RANKS {
+    int rank_id PK "NN IDENTITY"
+    varchar_16 rank_code UK "NN CHECK valid code"
+    varchar_64 rank_name "NN"
+  }
+
+  AIRPORTS {
+    int airport_id PK "NN IDENTITY"
+    varchar_4 airport_code UK "NN IATA or ICAO"
+    varchar_120 airport_name "NN"
+    varchar_64 timezone_name "NN DEFAULT UTC"
+  }
+
+  BASES {
+    int base_id PK "NN IDENTITY"
+    varchar_16 base_code UK "NN"
+    int airport_id FK "NN"
+  }
+
+  CREW_MEMBERS {
+    int crew_member_id PK "NN IDENTITY"
+    varchar_20 employee_no UK "NN"
+    varchar_120 full_name "NN"
+    int rank_id FK "NN"
+    int home_base_id FK "NN"
+    boolean is_active "NN DEFAULT TRUE"
+  }
+
+  CREW_POSITIONS {
+    int crew_position_id PK "NN IDENTITY"
+    varchar_16 position_code UK "NN CHECK valid code"
+    varchar_64 position_name "NN"
+    boolean requires_type_rating "NN DEFAULT TRUE"
+  }
+
+  RANK_POSITION_ELIGIBILITIES {
+    int rank_id PK,FK "NN Composite PK"
+    int crew_position_id PK,FK "NN Composite PK"
+  }
+
+  AIRCRAFT_TYPES {
+    int aircraft_type_id PK "NN IDENTITY"
+    varchar_16 type_code UK "NN"
+    varchar_64 family "NN"
+  }
+
+  QUALIFICATION_TYPES {
+    int qualification_type_id PK "NN IDENTITY"
+    varchar_32 qual_code UK "NN"
+    varchar_120 qual_name "NN"
+    varchar_20 qual_category "NN CHECK category"
+    int aircraft_type_id FK "NULL req iff TYPE_RATING"
+  }
+
+  CREW_QUALIFICATIONS {
+    int crew_qualification_id PK "NN IDENTITY"
+    int crew_member_id FK,UK "NN"
+    int qualification_type_id FK,UK "NN"
+    varchar_80 issuer UK "NN"
+    varchar_64 issuance_ref UK "NN"
+    date issue_date "NN"
+    date expiry_date "NN CHECK gt issue_date"
+    smallint proficiency_level "NULL CHECK 1..6"
+    varchar_16 status "NN DEFAULT ACTIVE"
+    timestamptz revoked_ts "NULL iff not REVOKED"
+  }
+
+  FLIGHTS {
+    int flight_id PK "NN IDENTITY"
+    varchar_3 carrier_code UK "NN"
+    varchar_8 flight_no UK "NN"
+    date operating_date UK "NN"
+    smallint occurrence_no UK "NN DEFAULT 1"
+  }
+
+  FLIGHT_LEGS {
+    int flight_leg_id PK "NN IDENTITY"
+    int flight_id FK,UK "NN"
+    smallint leg_seq UK "NN CHECK gte 1"
+    int dep_airport_id FK "NN neq arr_airport"
+    int arr_airport_id FK "NN"
+    int aircraft_type_id FK "NN"
+    timestamptz sched_dep_ts "NN"
+    timestamptz sched_arr_ts "NN CHECK gt sched_dep"
+    timestamptz actual_dep_ts "NULL"
+    timestamptz actual_arr_ts "NULL"
+    varchar_16 leg_status "NN DEFAULT DRAFT"
+  }
+
+  REQUIRED_POSITIONS {
+    int required_position_id PK "NN IDENTITY"
+    int flight_leg_id FK,UK "NN"
+    int crew_position_id FK,UK "NN"
+    smallint min_count "NN CHECK gt 0"
+  }
+
+  DUTY_PERIODS {
+    int duty_period_id PK "NN IDENTITY"
+    int crew_member_id FK "NN PUK + GiST EXCLUDE"
+    timestamptz report_ts "NN PUK WHERE ACTIVE"
+    timestamptz release_ts "NN CHECK gt report_ts"
+    varchar_16 status "NN DEFAULT ACTIVE"
+  }
+
+  LEG_ASSIGNMENTS {
+    int leg_assignment_id PK "NN IDENTITY"
+    int duty_period_id FK,UK "NN"
+    int required_position_id FK,UK "NN"
+    smallint assignment_version UK "NN DEFAULT 1"
+    varchar_16 status "NN DEFAULT ACTIVE"
+  }
+
+  ABSENCES {
+    int absence_id PK "NN IDENTITY"
+    int crew_member_id FK "NN"
+    varchar_20 absence_type "NN CHECK SICK/TRAINING/VACATION/OTHER"
+    timestamptz start_ts "NN"
+    timestamptz end_ts "NN CHECK gt start_ts"
+    varchar_64 report_ref UK "NN"
+  }
+
+  ROSTER_SWAPS {
+    int roster_swap_id PK "NN IDENTITY"
+    varchar_64 swap_ref UK "NN"
+    timestamptz requested_ts "NN DEFAULT NOW"
+    varchar_16 status "NN DEFAULT PENDING"
+  }
+
+  SWAP_ITEMS {
+    int swap_item_id PK "NN IDENTITY"
+    int roster_swap_id FK,UK "NN"
+    int outgoing_assignment_id FK,UK "NN"
+    int replacement_assignment_id FK "NULL PUK neq outgoing"
+  }
+
+  AIRPORTS ||--o{ BASES : "airport_id [DEL RESTRICT]"
+  RANKS ||--o{ CREW_MEMBERS : "rank_id [DEL RESTRICT]"
+  BASES ||--o{ CREW_MEMBERS : "home_base_id [DEL RESTRICT]"
+  RANKS ||--o{ RANK_POSITION_ELIGIBILITIES : "rank_id [DEL CASCADE]"
+  CREW_POSITIONS ||--o{ RANK_POSITION_ELIGIBILITIES : "crew_position_id [DEL CASCADE]"
+  AIRCRAFT_TYPES |o--o{ QUALIFICATION_TYPES : "aircraft_type_id [DEL RESTRICT]"
+  CREW_MEMBERS ||--o{ CREW_QUALIFICATIONS : "crew_member_id [DEL RESTRICT]"
+  QUALIFICATION_TYPES ||--o{ CREW_QUALIFICATIONS : "qualification_type_id [DEL RESTRICT]"
+  FLIGHTS ||--|{ FLIGHT_LEGS : "flight_id [DEL CASCADE]"
+  AIRPORTS ||--o{ FLIGHT_LEGS : "dep_airport_id [DEL RESTRICT]"
+  AIRPORTS ||--o{ FLIGHT_LEGS : "arr_airport_id [DEL RESTRICT]"
+  AIRCRAFT_TYPES ||--o{ FLIGHT_LEGS : "aircraft_type_id [DEL RESTRICT]"
+  FLIGHT_LEGS ||--o{ REQUIRED_POSITIONS : "flight_leg_id [DEL CASCADE]"
+  CREW_POSITIONS ||--o{ REQUIRED_POSITIONS : "crew_position_id [DEL RESTRICT]"
+  CREW_MEMBERS ||--o{ DUTY_PERIODS : "crew_member_id [DEL RESTRICT]"
+  DUTY_PERIODS ||--o{ LEG_ASSIGNMENTS : "duty_period_id [DEL RESTRICT]"
+  REQUIRED_POSITIONS ||--o{ LEG_ASSIGNMENTS : "required_position_id [DEL RESTRICT]"
+  CREW_MEMBERS ||--o{ ABSENCES : "crew_member_id [DEL RESTRICT]"
+  ROSTER_SWAPS ||--|{ SWAP_ITEMS : "roster_swap_id [DEL CASCADE]"
+  LEG_ASSIGNMENTS ||--o{ SWAP_ITEMS : "outgoing_assignment_id [DEL RESTRICT]"
+  LEG_ASSIGNMENTS |o--o| SWAP_ITEMS : "replacement_assignment_id [DEL RESTRICT]"

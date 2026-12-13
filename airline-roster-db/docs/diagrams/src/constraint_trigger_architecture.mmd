@@ -1,0 +1,60 @@
+%% Legal to Fly — Physical Database Constraint & Trigger Enforcement Architecture
+%% Author: Shehab Hossam El-Din Helmy Mohamed (931230153)
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i constraint_trigger_architecture.mmd -o ../constraint_trigger_architecture.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","lineColor":"#334155","primaryTextColor":"#334155","clusterBkg":"#F8FAFC","clusterBorder":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+flowchart TB
+  accTitle: Physical Database Constraint and Trigger Enforcement Architecture
+  accDescr: Four-layer PostgreSQL enforcement pipeline mapping business rules R01 through R10 across declarative DDL, triggers, transactional functions, and audit SQL queries.
+
+  TX["Incoming Roster / Schedule / Disruption DML Transaction<br/>INSERT / UPDATE / DELETE on airline_roster_db"]
+
+  subgraph L1["Layer 1 — Declarative DDL Engine (Hard Reject: SQLSTATE 23xxx)"]
+    direction LR
+    L1_PK["PK / Composite PK & 21 FKs<br/>16 Surrogate IDENTITY PKs<br/>Composite PK: rank_position_eligibilities<br/>ON UPDATE RESTRICT; DEL RESTRICT/CASCADE"]
+    L1_UK["Natural Keys & Partial Unique Indexes<br/>15 Business UNIQUE Constraints<br/>PUK: duty_periods(crew, report) WHERE ACTIVE<br/>PUK: swap_items(replacement) WHERE NOT NULL"]
+    L1_CK["41 Row-Level CHECK Constraints (R01, R04)<br/>expiry_date > issue_date; release_ts > report_ts<br/>min_count > 0; dep_airport != arr_airport<br/>Valid rank/position codes; TYPE_RATING aircraft req"]
+    L1_EX["GiST Exclusion Constraint (R02 Overlap)<br/>ex_duty_periods_no_overlap (btree_gist)<br/>crew_member_id WITH =, tstzrange '[)' WITH &&<br/>WHERE status IN ('ACTIVE','COMPLETED')"]
+  end
+
+  subgraph L2["Layer 2 — PL/pgSQL Trigger Engine (Cross-Table Invariants & Disruption Flagging)"]
+    direction LR
+    subgraph L2A["Layer 2a — BEFORE Guard Triggers (Hard Reject)"]
+      direction TB
+      T1["trg_leg_assignments_unique_active_crew_leg (R05)<br/>Enforces 1 ACTIVE placement per (crew, leg)<br/>without denormalizing 3NF (SQLSTATE 23505)"]
+      T2["trg_leg_assignments_duty_window (R06)<br/>Requires [sched_dep, sched_arr) inside<br/>non-CANCELLED [report_ts, release_ts)"]
+      T3["trg_swap_items_integrity &<br/>trg_roster_swaps_approval_check (R09)<br/>Same required_position_id; non-null replacement;<br/>max 1 APPROVED outgoing; blocks deleting APPROVED"]
+    end
+    subgraph L2B["Layer 2b — AFTER Auto-Flagging Triggers (Save & Flag)"]
+      direction TB
+      T4["trg_absences_flag_future_assignments (R08)<br/>Saves sick report; sets overlapping ACTIVE<br/>future legs to FLAGGED; preserves COMPLETED"]
+      T5["trg_flight_legs_schedule_change_flag (R10)<br/>Aircraft swap or retiming -> flags unrated/unmedicated<br/>crew, duty-window overflows & absence overlaps"]
+      T6["trg_duty_periods_window_change_flag &<br/>trg_crew_qualifications_change_flag (R06/R10)<br/>Shrunk/cancelled duty OR revoked/shortened rating<br/>or medical auto-flags future ACTIVE assignments"]
+    end
+  end
+
+  subgraph L3["Layer 3 — Transactional Validation Functions (Pre-Publish / Pre-Approve Gate)"]
+    direction LR
+    F1["fn_check_duty_rest_gap(crew, duty, 12.0) (R02)<br/>Checks BOTH preceding & succeeding active duties<br/>12h00m (43200s) PASSES; 11h59m (43140s) FAILS"]
+    F2["fn_check_assignment_eligibility(duty, req_pos)<br/>Evaluates R01 active crew, R05 rank matrix, R06 duty,<br/>R04 type rating & medical dates, R08 absences"]
+  end
+
+  subgraph L4["Layer 4 — Compliance & Analytical SQL Queries (03_queries.sql + Indexes)"]
+    direction LR
+    Q1["Mandatory Compliance Queries #1–#3<br/>Q1: Qualified & >=12h rested crew (idx_duty_periods_crew_release)<br/>Q2: Understaffed legs (idx_leg_assignments_req_pos_active)<br/>Q3: 30-day expiring quals (idx_crew_quals_active_expiry)"]
+    Q2["Extended Operational Audits (5+ Queries)<br/>R03 Cumulative duty hours | R07 Home-base mismatches<br/>R08 Sick replacement pool | R09 Swap audit trail<br/>R10 Open FLAGGED exceptions queue"]
+  end
+
+  STORE[("Committed 3NF PostgreSQL Tables<br/>17 Normalized Relations · 8 Triggers<br/>19 Explicit B-Tree Indexes + 1 GiST = 20 Non-PK/UK")]
+
+  TX --> L1
+  L1 -->|"Passes structural & temporal DDL"| L2
+  L2 -->|"Committed / Auto-Flagged"| STORE
+  L3 -.->|"Called before Publish / Swap Approve"| STORE
+  STORE --> L4
+
+  classDef entry fill:#FFFFFF,stroke:#2563EB,stroke-width:2px,color:#334155;
+  classDef card fill:#FFFFFF,stroke:#334155,stroke-width:1.5px,color:#334155;
+  classDef accent fill:#F8FAFC,stroke:#2563EB,stroke-width:2px,color:#334155;
+  class TX,STORE entry;
+  class L1_PK,L1_UK,L1_CK,L1_EX,T1,T2,T3,T4,T5,T6,Q1,Q2 card;
+  class F1,F2 accent;

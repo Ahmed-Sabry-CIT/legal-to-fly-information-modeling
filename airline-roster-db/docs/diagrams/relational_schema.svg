@@ -1,0 +1,489 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1260" viewBox="0 0 2200 1260" role="img" aria-labelledby="title desc">
+  <title id="title">Legal to Fly — Logical Relational Schema Diagram (PK/FK Dependency Map)</title>
+  <desc id="desc">Complete 17-table 3NF PostgreSQL logical relational schema showing columns, data types, nullability, PK/CPK/FK/UK keys, CHECK/EXCLUDE constraints, and referential integrity actions.</desc>
+  <defs>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .title-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #334155; }
+      .subtitle-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #64748B; }
+      .section-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #2563EB; letter-spacing: 0.8px; text-transform: uppercase; }
+      .tbl-box { fill: #FFFFFF; stroke: #334155; stroke-width: 1.6; rx: 6; ry: 6; }
+      .tbl-box-accent { fill: #FFFFFF; stroke: #2563EB; stroke-width: 2.2; rx: 6; ry: 6; }
+      .tbl-box-weak { fill: #FFFFFF; stroke: #334155; stroke-width: 2.2; stroke-dasharray: 6 3; rx: 6; ry: 6; }
+      .tbl-hdr { fill: #F8FAFC; stroke: #334155; stroke-width: 1.2; }
+      .tbl-hdr-accent { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1.2; }
+      .tbl-name { font-family: 'Consolas', 'Courier New', monospace; font-size: 13.5px; font-weight: 700; fill: #334155; }
+      .tbl-name-accent { font-family: 'Consolas', 'Courier New', monospace; font-size: 13.5px; font-weight: 700; fill: #2563EB; }
+      .tbl-tag { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #2563EB; }
+      .col-key-pk { font-family: 'Consolas', monospace; font-size: 10.5px; font-weight: 700; fill: #2563EB; }
+      .col-key-fk { font-family: 'Consolas', monospace; font-size: 10.5px; font-weight: 700; fill: #334155; }
+      .col-key-uk { font-family: 'Consolas', monospace; font-size: 10px; font-weight: 700; fill: #64748B; }
+      .col-name { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #334155; }
+      .col-name-pk { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; font-weight: 700; fill: #334155; text-decoration: underline; }
+      .col-type { font-family: 'Consolas', 'Courier New', monospace; font-size: 11px; fill: #64748B; }
+      .col-null { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 600; fill: #64748B; }
+      .tbl-foot { font-family: 'Consolas', 'Courier New', monospace; font-size: 10px; fill: #334155; }
+      .tbl-foot-accent { font-family: 'Consolas', 'Courier New', monospace; font-size: 10px; font-weight: 600; fill: #2563EB; }
+      .row-line { stroke: #E2E8F0; stroke-width: 1; }
+      .foot-bg { fill: #F8FAFC; }
+      .edge-restrict { fill: none; stroke: #334155; stroke-width: 1.5; }
+      .edge-cascade { fill: none; stroke: #2563EB; stroke-width: 1.7; stroke-dasharray: 6 3; }
+      .edge-label-bg { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 0.8; rx: 3; ry: 3; }
+      .edge-label { font-family: 'Consolas', monospace; font-size: 9.5px; fill: #334155; }
+      .edge-label-cas { font-family: 'Consolas', monospace; font-size: 9.5px; font-weight: 700; fill: #2563EB; }
+      .legend-box { fill: #F8FAFC; stroke: #334155; stroke-width: 1.2; rx: 6; ry: 6; }
+      .legend-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #334155; }
+    </style>
+    <marker id="arrow-restrict" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-cascade" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" x="0" y="0" width="2200" height="1260"/>
+
+  <!-- Header Banner -->
+  <rect x="0" y="0" width="2200" height="82" fill="#F8FAFC"/>
+  <line x1="0" y1="82" x2="2200" y2="82" stroke="#334155" stroke-width="1.5"/>
+  <text class="title-text" x="40" y="38">Legal to Fly — Logical Relational Schema Diagram (PK/FK Dependency Map)</text>
+  <text class="subtitle-text" x="40" y="62">Prepared by Shehab Hossam El-Din Helmy Mohamed (ID: 931230153) · 17 Normalized 3NF Tables · PostgreSQL 15+ · All PK, Composite PK, FK, UK, CHECK &amp; Referential Actions</text>
+
+  <!-- Top-Right Mini Legend -->
+  <rect class="legend-box" x="1450" y="14" width="710" height="54"/>
+  <line x1="1470" y1="33" x2="1510" y2="33" class="edge-restrict" marker-end="url(#arrow-restrict)"/>
+  <text class="legend-txt" x="1520" y="37">FK: ON DEL RESTRICT (Audit Safe)</text>
+  <line x1="1765" y1="33" x2="1805" y2="33" class="edge-cascade" marker-end="url(#arrow-cascade)"/>
+  <text class="legend-txt" x="1815" y="37" fill="#2563EB" font-weight="600">FK: ON DEL CASCADE (Composition)</text>
+  <text class="legend-txt" x="1470" y="57" font-size="10.8">All FKs use ON UPDATE RESTRICT · Dashed border = Weak Entity · Blue border = Associative / Composite-PK Resolution</text>
+
+  <!-- ================= FK DEPENDENCY EDGES (Drawn beneath boxes) ================= -->
+
+  <!-- 1. airports -> bases [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 900 247 L 900 288 L 625 288 L 625 335"/>
+  <rect class="edge-label-bg" x="705" y="276" width="128" height="18"/>
+  <text class="edge-label" x="712" y="289">airport_id [RES]</text>
+
+  <!-- 2. ranks -> rank_position_eligibilities [DEL CASCADE] -->
+  <path class="edge-cascade" marker-end="url(#arrow-cascade)" d="M 130 225 L 130 335"/>
+  <rect class="edge-label-bg" x="62" y="270" width="112" height="18"/>
+  <text class="edge-label-cas" x="68" y="283">rank_id [CAS]</text>
+
+  <!-- 3. crew_positions -> rank_position_eligibilities [DEL CASCADE] -->
+  <path class="edge-cascade" marker-end="url(#arrow-cascade)" d="M 480 247 L 480 288 L 310 288 L 310 335"/>
+  <rect class="edge-label-bg" x="328" y="276" width="144" height="18"/>
+  <text class="edge-label-cas" x="334" y="289">crew_pos_id [CAS]</text>
+
+  <!-- 4. ranks -> crew_members [DEL RESTRICT] via left margin bus -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 40 175 L 16 175 L 16 648 L 40 648"/>
+  <rect class="edge-label-bg" x="4" y="458" width="94" height="18"/>
+  <text class="edge-label" x="10" y="471">rank_id [RES]</text>
+
+  <!-- 5. bases -> crew_members [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 550 445 L 550 510 L 220 510 L 220 560"/>
+  <rect class="edge-label-bg" x="302" y="498" width="148" height="18"/>
+  <text class="edge-label" x="309" y="511">home_base_id [RES]</text>
+
+  <!-- 6. aircraft_types -> qualification_types [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 1320 225 L 1320 288 L 1080 288 L 1080 335"/>
+  <rect class="edge-label-bg" x="1120" y="276" width="160" height="18"/>
+  <text class="edge-label" x="1126" y="289">aircraft_type_id [0..1]</text>
+
+  <!-- 7. crew_members -> crew_qualifications [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 410 648 L 490 648"/>
+  <rect class="edge-label-bg" x="415" y="624" width="70" height="18"/>
+  <text class="edge-label" x="421" y="637">crew [RES]</text>
+
+  <!-- 8. qualification_types -> crew_qualifications [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 960 505 L 960 532 L 730 532 L 730 560"/>
+  <rect class="edge-label-bg" x="772" y="520" width="152" height="18"/>
+  <text class="edge-label" x="778" y="533">qual_type_id [RES]</text>
+
+  <!-- 9. flights -> flight_legs [DEL CASCADE] -->
+  <path class="edge-cascade" marker-end="url(#arrow-cascade)" d="M 1920 285 L 1920 335"/>
+  <rect class="edge-label-bg" x="1928" y="298" width="122" height="18"/>
+  <text class="edge-label-cas" x="1934" y="311">flight_id [CAS]</text>
+
+  <!-- 10. airports -> flight_legs (dep_airport_id) [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 1190 162 L 1226 162 L 1226 250 L 1565 250 L 1565 335"/>
+  <rect class="edge-label-bg" x="1340" y="238" width="134" height="18"/>
+  <text class="edge-label" x="1346" y="251">dep_airport [RES]</text>
+
+  <!-- 11. airports -> flight_legs (arr_airport_id) [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 1190 198 L 1212 198 L 1212 276 L 1625 276 L 1625 335"/>
+  <rect class="edge-label-bg" x="1340" y="264" width="134" height="18"/>
+  <text class="edge-label" x="1346" y="277">arr_airport [RES]</text>
+
+  <!-- 12. aircraft_types -> flight_legs [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 1520 225 L 1520 306 L 1765 306 L 1765 335"/>
+  <rect class="edge-label-bg" x="1575" y="294" width="144" height="18"/>
+  <text class="edge-label" x="1581" y="307">aircraft_type [RES]</text>
+
+  <!-- 13. flight_legs -> required_positions [DEL CASCADE] -->
+  <path class="edge-cascade" marker-end="url(#arrow-cascade)" d="M 1835 639 L 1835 710"/>
+  <rect class="edge-label-bg" x="1845" y="664" width="144" height="18"/>
+  <text class="edge-label-cas" x="1851" y="677">flight_leg_id [CAS]</text>
+
+  <!-- 14. crew_positions -> required_positions [DEL RESTRICT] via open x=1472 corridor -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 730 247 L 730 318 L 1472 318 L 1472 784 L 1610 784"/>
+  <rect class="edge-label-bg" x="1442" y="756" width="150" height="18"/>
+  <text class="edge-label" x="1448" y="769">crew_pos_id [RES]</text>
+
+  <!-- 15. crew_members -> duty_periods [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 180 736 L 180 940"/>
+  <rect class="edge-label-bg" x="92" y="828" width="154" height="18"/>
+  <text class="edge-label" x="98" y="841">crew_member_id [RES]</text>
+
+  <!-- 16. crew_members -> absences [DEL RESTRICT] via y=882 horizontal bus -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 330 736 L 330 880 L 1220 880 L 1220 772"/>
+  <rect class="edge-label-bg" x="992" y="868" width="154" height="18"/>
+  <text class="edge-label" x="998" y="881">crew_member_id [RES]</text>
+
+  <!-- 17. duty_periods -> leg_assignments [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 530 1035 L 630 1035"/>
+  <rect class="edge-label-bg" x="536" y="1008" width="88" height="18"/>
+  <text class="edge-label" x="542" y="1021">duty [RES]</text>
+
+  <!-- 18. required_positions -> leg_assignments [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 1835 858 L 1835 904 L 875 904 L 875 940"/>
+  <rect class="edge-label-bg" x="1310" y="892" width="174" height="18"/>
+  <text class="edge-label" x="1316" y="905">required_position_id [RES]</text>
+
+  <!-- 19. roster_swaps -> swap_items [DEL CASCADE] -->
+  <path class="edge-cascade" marker-end="url(#arrow-cascade)" d="M 1770 1035 L 1690 1035"/>
+  <rect class="edge-label-bg" x="1696" y="1008" width="70" height="18"/>
+  <text class="edge-label-cas" x="1702" y="1021">swap[CAS]</text>
+
+  <!-- 20. leg_assignments -> swap_items (outgoing) [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 1120 1005 L 1220 1005"/>
+  <rect class="edge-label-bg" x="1126" y="980" width="88" height="18"/>
+  <text class="edge-label" x="1132" y="993">out [RES]</text>
+
+  <!-- 21. leg_assignments -> swap_items (replacement 0..1) [DEL RESTRICT] -->
+  <path class="edge-restrict" marker-end="url(#arrow-restrict)" d="M 1120 1068 L 1220 1068"/>
+  <rect class="edge-label-bg" x="1124" y="1074" width="92" height="18"/>
+  <text class="edge-label" x="1129" y="1087">rep 0..1</text>
+
+  <!-- ================= ROW 1: TIER 1 CATALOG & ROOT TABLES ================= -->
+
+  <!-- Table 1: ranks -->
+  <g transform="translate(40, 115)">
+    <rect class="tbl-box" x="0" y="0" width="320" height="110"/>
+    <path class="tbl-hdr" d="M 6 0 L 314 0 Q 320 0 320 6 L 320 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">ranks</text>
+    <text class="tbl-tag" x="262" y="21">TIER 1</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="48" y="54">rank_id</text><text class="col-type" x="180" y="54">INT IDENTITY</text><text class="col-null" x="292" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="320" y2="62"/>
+    <text class="col-key-uk" x="10" y="78">UK</text><text class="col-name" x="48" y="78">rank_code</text><text class="col-type" x="180" y="78">VARCHAR(16)</text><text class="col-null" x="292" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="320" y2="86"/>
+    <text class="col-name" x="48" y="102">rank_name</text><text class="col-type" x="180" y="102">VARCHAR(64)</text><text class="col-null" x="292" y="102">NN</text>
+  </g>
+
+  <!-- Table 5: crew_positions -->
+  <g transform="translate(420, 115)">
+    <rect class="tbl-box" x="0" y="0" width="350" height="132"/>
+    <path class="tbl-hdr" d="M 6 0 L 344 0 Q 350 0 350 6 L 350 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">crew_positions</text>
+    <text class="tbl-tag" x="292" y="21">TIER 1</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="48" y="54">crew_position_id</text><text class="col-type" x="210" y="54">INT IDENTITY</text><text class="col-null" x="322" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="350" y2="62"/>
+    <text class="col-key-uk" x="10" y="78">UK</text><text class="col-name" x="48" y="78">position_code</text><text class="col-type" x="210" y="78">VARCHAR(16)</text><text class="col-null" x="322" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="350" y2="86"/>
+    <text class="col-name" x="48" y="102">position_name</text><text class="col-type" x="210" y="102">VARCHAR(64)</text><text class="col-null" x="322" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="350" y2="110"/>
+    <text class="col-name" x="48" y="125">requires_type_rating</text><text class="col-type" x="210" y="125">BOOLEAN</text><text class="col-null" x="322" y="125">NN</text>
+  </g>
+
+  <!-- Table 2: airports -->
+  <g transform="translate(840, 115)">
+    <rect class="tbl-box" x="0" y="0" width="350" height="132"/>
+    <path class="tbl-hdr" d="M 6 0 L 344 0 Q 350 0 350 6 L 350 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">airports</text>
+    <text class="tbl-tag" x="292" y="21">TIER 1</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="48" y="54">airport_id</text><text class="col-type" x="200" y="54">INT IDENTITY</text><text class="col-null" x="322" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="350" y2="62"/>
+    <text class="col-key-uk" x="10" y="78">UK</text><text class="col-name" x="48" y="78">airport_code</text><text class="col-type" x="200" y="78">VARCHAR(4)</text><text class="col-null" x="322" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="350" y2="86"/>
+    <text class="col-name" x="48" y="102">airport_name</text><text class="col-type" x="200" y="102">VARCHAR(120)</text><text class="col-null" x="322" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="350" y2="110"/>
+    <text class="col-name" x="48" y="125">timezone_name</text><text class="col-type" x="200" y="125">VARCHAR(64)</text><text class="col-null" x="322" y="125">NN</text>
+  </g>
+
+  <!-- Table 7: aircraft_types -->
+  <g transform="translate(1260, 115)">
+    <rect class="tbl-box" x="0" y="0" width="320" height="110"/>
+    <path class="tbl-hdr" d="M 6 0 L 314 0 Q 320 0 320 6 L 320 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">aircraft_types</text>
+    <text class="tbl-tag" x="262" y="21">TIER 1</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="48" y="54">aircraft_type_id</text><text class="col-type" x="180" y="54">INT IDENTITY</text><text class="col-null" x="292" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="320" y2="62"/>
+    <text class="col-key-uk" x="10" y="78">UK</text><text class="col-name" x="48" y="78">type_code</text><text class="col-type" x="180" y="78">VARCHAR(16)</text><text class="col-null" x="292" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="320" y2="86"/>
+    <text class="col-name" x="48" y="102">family</text><text class="col-type" x="180" y="102">VARCHAR(64)</text><text class="col-null" x="292" y="102">NN</text>
+  </g>
+
+  <!-- Table 10: flights -->
+  <g transform="translate(1660, 115)">
+    <rect class="tbl-box" x="0" y="0" width="480" height="170"/>
+    <path class="tbl-hdr" d="M 6 0 L 474 0 Q 480 0 480 6 L 480 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">flights</text>
+    <text class="tbl-tag" x="422" y="21">TIER 1</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="48" y="54">flight_id</text><text class="col-type" x="240" y="54">INT IDENTITY</text><text class="col-null" x="446" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="480" y2="62"/>
+    <text class="col-key-uk" x="10" y="78">UK</text><text class="col-name" x="48" y="78">carrier_code</text><text class="col-type" x="240" y="78">VARCHAR(3)</text><text class="col-null" x="446" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="480" y2="86"/>
+    <text class="col-key-uk" x="10" y="102">UK</text><text class="col-name" x="48" y="102">flight_no</text><text class="col-type" x="240" y="102">VARCHAR(8)</text><text class="col-null" x="446" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="480" y2="110"/>
+    <text class="col-key-uk" x="10" y="126">UK</text><text class="col-name" x="48" y="126">operating_date</text><text class="col-type" x="240" y="126">DATE</text><text class="col-null" x="446" y="126">NN</text>
+    <line class="row-line" x1="0" y1="134" x2="480" y2="134"/>
+    <text class="col-key-uk" x="10" y="148">UK</text><text class="col-name" x="48" y="148">occurrence_no</text><text class="col-type" x="240" y="148">SMALLINT DEFAULT 1</text><text class="col-null" x="446" y="148">NN</text>
+    <rect class="foot-bg" x="1" y="152" width="478" height="17" rx="4"/>
+    <text class="tbl-foot" x="10" y="164">UK (carrier_code, flight_no, operating_date, occurrence_no)</text>
+  </g>
+
+  <!-- ================= ROW 2: TIER 2 DEPENDENT TABLES ================= -->
+
+  <!-- Table 6: rank_position_eligibilities (Composite PK) -->
+  <g transform="translate(40, 335)">
+    <rect class="tbl-box-accent" x="0" y="0" width="350" height="104"/>
+    <path class="tbl-hdr-accent" d="M 6 0 L 344 0 Q 350 0 350 6 L 350 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name-accent" x="12" y="22">rank_position_eligibilities</text>
+    <text class="tbl-tag" x="266" y="21">M:N · CPK</text>
+    <text class="col-key-pk" x="8" y="54">CPK,FK</text><text class="col-name-pk" x="62" y="54">rank_id</text><text class="col-type" x="215" y="54">INTEGER</text><text class="col-null" x="322" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="350" y2="62"/>
+    <text class="col-key-pk" x="8" y="78">CPK,FK</text><text class="col-name-pk" x="62" y="78">crew_position_id</text><text class="col-type" x="215" y="78">INTEGER</text><text class="col-null" x="322" y="78">NN</text>
+    <rect class="foot-bg" x="2" y="84" width="346" height="18" rx="4"/>
+    <text class="tbl-foot-accent" x="10" y="96">PK (rank_id, crew_position_id) · R05 Rank Matrix</text>
+  </g>
+
+  <!-- Table 3: bases -->
+  <g transform="translate(470, 335)">
+    <rect class="tbl-box" x="0" y="0" width="310" height="110"/>
+    <path class="tbl-hdr" d="M 6 0 L 304 0 Q 310 0 310 6 L 310 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">bases</text>
+    <text class="tbl-tag" x="252" y="21">TIER 2</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="48" y="54">base_id</text><text class="col-type" x="172" y="54">INT IDENTITY</text><text class="col-null" x="282" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="310" y2="62"/>
+    <text class="col-key-uk" x="10" y="78">UK</text><text class="col-name" x="48" y="78">base_code</text><text class="col-type" x="172" y="78">VARCHAR(16)</text><text class="col-null" x="282" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="310" y2="86"/>
+    <text class="col-key-fk" x="10" y="102">FK</text><text class="col-name" x="48" y="102">airport_id</text><text class="col-type" x="172" y="102">INTEGER</text><text class="col-null" x="282" y="102">NN</text>
+  </g>
+
+  <!-- Table 8: qualification_types -->
+  <g transform="translate(860, 335)">
+    <rect class="tbl-box" x="0" y="0" width="420" height="170"/>
+    <path class="tbl-hdr" d="M 6 0 L 414 0 Q 420 0 420 6 L 420 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">qualification_types</text>
+    <text class="tbl-tag" x="362" y="21">TIER 2</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="48" y="54">qualification_type_id</text><text class="col-type" x="242" y="54">INT IDENTITY</text><text class="col-null" x="382" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="420" y2="62"/>
+    <text class="col-key-uk" x="10" y="78">UK</text><text class="col-name" x="48" y="78">qual_code</text><text class="col-type" x="242" y="78">VARCHAR(32)</text><text class="col-null" x="382" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="420" y2="86"/>
+    <text class="col-name" x="48" y="102">qual_name</text><text class="col-type" x="242" y="102">VARCHAR(120)</text><text class="col-null" x="382" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="420" y2="110"/>
+    <text class="col-name" x="48" y="126">qual_category</text><text class="col-type" x="242" y="126">VARCHAR(20)</text><text class="col-null" x="382" y="126">NN</text>
+    <line class="row-line" x1="0" y1="134" x2="420" y2="134"/>
+    <text class="col-key-fk" x="10" y="148">FK</text><text class="col-name" x="48" y="148">aircraft_type_id</text><text class="col-type" x="242" y="148">INTEGER</text><text class="col-null" x="378" y="148">NULL</text>
+    <rect class="foot-bg" x="1" y="152" width="418" height="17" rx="4"/>
+    <text class="tbl-foot" x="10" y="164">CK: TYPE_RATING =&gt; aircraft_type NOT NULL; MED/LANG =&gt; NULL</text>
+  </g>
+
+  <!-- Table 11: flight_legs -->
+  <g transform="translate(1520, 335)">
+    <rect class="tbl-box" x="0" y="0" width="620" height="304"/>
+    <path class="tbl-hdr" d="M 6 0 L 614 0 Q 620 0 620 6 L 620 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">flight_legs</text>
+    <text class="tbl-tag" x="492" y="21">TIER 2 · TRG R10</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="62" y="54">flight_leg_id</text><text class="col-type" x="260" y="54">INT IDENTITY</text><text class="col-null" x="572" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="620" y2="62"/>
+    <text class="col-key-fk" x="10" y="78">FK,UK</text><text class="col-name" x="62" y="78">flight_id</text><text class="col-type" x="260" y="78">INTEGER</text><text class="col-null" x="572" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="620" y2="86"/>
+    <text class="col-key-uk" x="10" y="102">UK</text><text class="col-name" x="62" y="102">leg_seq</text><text class="col-type" x="260" y="102">SMALLINT (CHECK &gt;= 1)</text><text class="col-null" x="572" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="620" y2="110"/>
+    <text class="col-key-fk" x="10" y="126">FK</text><text class="col-name" x="62" y="126">dep_airport_id</text><text class="col-type" x="260" y="126">INTEGER (neq arr_airport)</text><text class="col-null" x="572" y="126">NN</text>
+    <line class="row-line" x1="0" y1="134" x2="620" y2="134"/>
+    <text class="col-key-fk" x="10" y="150">FK</text><text class="col-name" x="62" y="150">arr_airport_id</text><text class="col-type" x="260" y="150">INTEGER</text><text class="col-null" x="572" y="150">NN</text>
+    <line class="row-line" x1="0" y1="158" x2="620" y2="158"/>
+    <text class="col-key-fk" x="10" y="174">FK</text><text class="col-name" x="62" y="174">aircraft_type_id</text><text class="col-type" x="260" y="174">INTEGER</text><text class="col-null" x="572" y="174">NN</text>
+    <line class="row-line" x1="0" y1="182" x2="620" y2="182"/>
+    <text class="col-name" x="62" y="198">sched_dep_ts</text><text class="col-type" x="260" y="198">TIMESTAMPTZ</text><text class="col-null" x="572" y="198">NN</text>
+    <line class="row-line" x1="0" y1="206" x2="620" y2="206"/>
+    <text class="col-name" x="62" y="222">sched_arr_ts</text><text class="col-type" x="260" y="222">TIMESTAMPTZ (&gt; sched_dep)</text><text class="col-null" x="572" y="222">NN</text>
+    <line class="row-line" x1="0" y1="230" x2="620" y2="230"/>
+    <text class="col-name" x="62" y="246">actual_dep_ts / actual_arr_ts</text><text class="col-type" x="282" y="246">TIMESTAMPTZ (dep &amp; arr&gt;dep)</text><text class="col-null" x="566" y="246">NULL</text>
+    <line class="row-line" x1="0" y1="254" x2="620" y2="254"/>
+    <text class="col-name" x="62" y="270">leg_status</text><text class="col-type" x="260" y="270">VARCHAR(16) DEFAULT 'DRAFT'</text><text class="col-null" x="572" y="270">NN</text>
+    <rect class="foot-bg" x="1" y="278" width="618" height="25" rx="4"/>
+    <text class="tbl-foot" x="10" y="294">UK (flight_id, leg_seq) · IDX (aircraft_type_id, sched_dep_ts, sched_arr_ts)</text>
+  </g>
+
+  <!-- ================= ROW 3: TIER 3 CORE OPERATIONAL TABLES ================= -->
+
+  <!-- Table 4: crew_members -->
+  <g transform="translate(40, 560)">
+    <rect class="tbl-box" x="0" y="0" width="370" height="176"/>
+    <path class="tbl-hdr" d="M 6 0 L 364 0 Q 370 0 370 6 L 370 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">crew_members</text>
+    <text class="tbl-tag" x="312" y="21">TIER 3</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="48" y="54">crew_member_id</text><text class="col-type" x="200" y="54">INT IDENTITY</text><text class="col-null" x="342" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="370" y2="62"/>
+    <text class="col-key-uk" x="10" y="78">UK</text><text class="col-name" x="48" y="78">employee_no</text><text class="col-type" x="200" y="78">VARCHAR(20)</text><text class="col-null" x="342" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="370" y2="86"/>
+    <text class="col-name" x="48" y="102">full_name</text><text class="col-type" x="200" y="102">VARCHAR(120)</text><text class="col-null" x="342" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="370" y2="110"/>
+    <text class="col-key-fk" x="10" y="126">FK</text><text class="col-name" x="48" y="126">rank_id</text><text class="col-type" x="200" y="126">INTEGER</text><text class="col-null" x="342" y="126">NN</text>
+    <line class="row-line" x1="0" y1="134" x2="370" y2="134"/>
+    <text class="col-key-fk" x="10" y="150">FK</text><text class="col-name" x="48" y="150">home_base_id</text><text class="col-type" x="200" y="150">INTEGER</text><text class="col-null" x="342" y="150">NN</text>
+    <line class="row-line" x1="0" y1="158" x2="370" y2="158"/>
+    <text class="col-name" x="48" y="171">is_active</text><text class="col-type" x="200" y="171">BOOLEAN DEF TRUE</text><text class="col-null" x="342" y="171">NN</text>
+  </g>
+
+  <!-- Table 9: crew_qualifications -->
+  <g transform="translate(490, 560)">
+    <rect class="tbl-box" x="0" y="0" width="470" height="282"/>
+    <path class="tbl-hdr" d="M 6 0 L 464 0 Q 470 0 470 6 L 470 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">crew_qualifications</text>
+    <text class="tbl-tag" x="366" y="21">TIER 4 · R01/R04</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="62" y="54">crew_qualification_id</text><text class="col-type" x="248" y="54">INT IDENTITY</text><text class="col-null" x="428" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="470" y2="62"/>
+    <text class="col-key-fk" x="10" y="78">FK,UK</text><text class="col-name" x="62" y="78">crew_member_id</text><text class="col-type" x="248" y="78">INTEGER</text><text class="col-null" x="428" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="470" y2="86"/>
+    <text class="col-key-fk" x="10" y="102">FK,UK</text><text class="col-name" x="62" y="102">qualification_type_id</text><text class="col-type" x="248" y="102">INTEGER</text><text class="col-null" x="428" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="470" y2="110"/>
+    <text class="col-key-uk" x="10" y="126">UK</text><text class="col-name" x="62" y="126">issuer</text><text class="col-type" x="248" y="126">VARCHAR(80)</text><text class="col-null" x="428" y="126">NN</text>
+    <line class="row-line" x1="0" y1="134" x2="470" y2="134"/>
+    <text class="col-key-uk" x="10" y="150">UK</text><text class="col-name" x="62" y="150">issuance_ref</text><text class="col-type" x="248" y="150">VARCHAR(64)</text><text class="col-null" x="428" y="150">NN</text>
+    <line class="row-line" x1="0" y1="158" x2="470" y2="158"/>
+    <text class="col-name" x="62" y="174">issue_date</text><text class="col-type" x="248" y="174">DATE</text><text class="col-null" x="428" y="174">NN</text>
+    <line class="row-line" x1="0" y1="182" x2="470" y2="182"/>
+    <text class="col-name" x="62" y="198">expiry_date</text><text class="col-type" x="248" y="198">DATE (&gt; issue_date)</text><text class="col-null" x="428" y="198">NN</text>
+    <line class="row-line" x1="0" y1="206" x2="470" y2="206"/>
+    <text class="col-name" x="62" y="222">proficiency_level</text><text class="col-type" x="248" y="222">SMALLINT (1..6)</text><text class="col-null" x="422" y="222">NULL</text>
+    <line class="row-line" x1="0" y1="230" x2="470" y2="230"/>
+    <text class="col-name" x="62" y="246">status / revoked_ts</text><text class="col-type" x="248" y="246">VARCHAR(16) / TSTZ</text><text class="col-null" x="422" y="246">NN/N</text>
+    <rect class="foot-bg" x="1" y="254" width="468" height="27" rx="4"/>
+    <text class="tbl-foot" x="10" y="271">UK(crew,type,issuer,ref) · Partial IDX(expiry) WHERE ACTIVE</text>
+  </g>
+
+  <!-- Table 15: absences -->
+  <g transform="translate(1040, 580)">
+    <rect class="tbl-box" x="0" y="0" width="390" height="192"/>
+    <path class="tbl-hdr" d="M 6 0 L 384 0 Q 390 0 390 6 L 390 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">absences</text>
+    <text class="tbl-tag" x="282" y="21">TIER 4 · TRG R08</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="48" y="54">absence_id</text><text class="col-type" x="192" y="54">INT IDENTITY</text><text class="col-null" x="358" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="390" y2="62"/>
+    <text class="col-key-fk" x="10" y="78">FK</text><text class="col-name" x="48" y="78">crew_member_id</text><text class="col-type" x="192" y="78">INTEGER</text><text class="col-null" x="358" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="390" y2="86"/>
+    <text class="col-name" x="48" y="102">absence_type</text><text class="col-type" x="192" y="102">VARCHAR(20) CK</text><text class="col-null" x="358" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="390" y2="110"/>
+    <text class="col-name" x="48" y="126">start_ts</text><text class="col-type" x="192" y="126">TIMESTAMPTZ</text><text class="col-null" x="358" y="126">NN</text>
+    <line class="row-line" x1="0" y1="134" x2="390" y2="134"/>
+    <text class="col-name" x="48" y="150">end_ts</text><text class="col-type" x="192" y="150">TIMESTAMPTZ (&gt; start)</text><text class="col-null" x="358" y="150">NN</text>
+    <line class="row-line" x1="0" y1="158" x2="390" y2="158"/>
+    <text class="col-key-uk" x="10" y="172">UK</text><text class="col-name" x="48" y="172">report_ref</text><text class="col-type" x="192" y="172">VARCHAR(64)</text><text class="col-null" x="358" y="172">NN</text>
+    <rect class="foot-bg" x="1" y="176" width="388" height="15" rx="4"/>
+    <text class="tbl-foot-accent" x="10" y="187">AFTER INS/UPD: auto-flags overlapping ACTIVE legs (R08)</text>
+  </g>
+
+  <!-- Table 12: required_positions -->
+  <g transform="translate(1610, 710)">
+    <rect class="tbl-box" x="0" y="0" width="450" height="148"/>
+    <path class="tbl-hdr" d="M 6 0 L 444 0 Q 450 0 450 6 L 450 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">required_positions</text>
+    <text class="tbl-tag" x="348" y="21">TIER 3 · R01/R05</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="62" y="54">required_position_id</text><text class="col-type" x="242" y="54">INT IDENTITY</text><text class="col-null" x="418" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="450" y2="62"/>
+    <text class="col-key-fk" x="10" y="78">FK,UK</text><text class="col-name" x="62" y="78">flight_leg_id</text><text class="col-type" x="242" y="78">INTEGER</text><text class="col-null" x="418" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="450" y2="86"/>
+    <text class="col-key-fk" x="10" y="102">FK,UK</text><text class="col-name" x="62" y="102">crew_position_id</text><text class="col-type" x="242" y="102">INTEGER</text><text class="col-null" x="418" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="450" y2="110"/>
+    <text class="col-name" x="62" y="124">min_count</text><text class="col-type" x="242" y="124">SMALLINT (CHECK &gt; 0)</text><text class="col-null" x="418" y="124">NN</text>
+    <rect class="foot-bg" x="1" y="130" width="448" height="17" rx="4"/>
+    <text class="tbl-foot" x="10" y="142">UK (flight_leg_id, crew_position_id)</text>
+  </g>
+
+  <!-- ================= ROW 4: TIER 4-5 WEAK ENTITIES, ASSIGNMENTS & SWAPS ================= -->
+
+  <!-- Table 13: duty_periods (Weak Entity) -->
+  <g transform="translate(40, 940)">
+    <rect class="tbl-box-weak" x="0" y="0" width="490" height="192"/>
+    <path class="tbl-hdr" d="M 6 0 L 484 0 Q 490 0 490 6 L 490 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">duty_periods</text>
+    <text class="tbl-tag" x="318" y="21">WEAK ENTITY · GiST R02</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="66" y="54">duty_period_id</text><text class="col-type" x="230" y="54">INT IDENTITY</text><text class="col-null" x="456" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="490" y2="62"/>
+    <text class="col-key-fk" x="10" y="78">FK,PUK</text><text class="col-name" x="66" y="78">crew_member_id</text><text class="col-type" x="230" y="78">INTEGER</text><text class="col-null" x="456" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="490" y2="86"/>
+    <text class="col-key-uk" x="10" y="102">PUK</text><text class="col-name" x="66" y="102">report_ts</text><text class="col-type" x="230" y="102">TIMESTAMPTZ</text><text class="col-null" x="456" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="490" y2="110"/>
+    <text class="col-name" x="66" y="126">release_ts</text><text class="col-type" x="230" y="126">TIMESTAMPTZ (&gt; report_ts)</text><text class="col-null" x="456" y="126">NN</text>
+    <line class="row-line" x1="0" y1="134" x2="490" y2="134"/>
+    <text class="col-name" x="66" y="150">status</text><text class="col-type" x="230" y="150">VARCHAR(16) DEF 'ACTIVE'</text><text class="col-null" x="456" y="150">NN</text>
+    <rect class="foot-bg" x="2" y="156" width="486" height="34" rx="4"/>
+    <text class="tbl-foot" x="10" y="170">PUK (crew_member_id, report_ts) WHERE status = 'ACTIVE'</text>
+    <text class="tbl-foot-accent" x="10" y="185">EXCLUDE GiST (crew =, tstzrange(report,release,'[)') &amp;&amp;) ACTIVE/COMP</text>
+  </g>
+
+  <!-- Table 14: leg_assignments (Associative Entity) -->
+  <g transform="translate(630, 940)">
+    <rect class="tbl-box-accent" x="0" y="0" width="490" height="192"/>
+    <path class="tbl-hdr-accent" d="M 6 0 L 484 0 Q 490 0 490 6 L 490 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name-accent" x="12" y="22">leg_assignments</text>
+    <text class="tbl-tag" x="296" y="21">ASSOCIATIVE · TRG R05/R06</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="62" y="54">leg_assignment_id</text><text class="col-type" x="242" y="54">INT IDENTITY</text><text class="col-null" x="456" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="490" y2="62"/>
+    <text class="col-key-fk" x="10" y="78">FK,UK</text><text class="col-name" x="62" y="78">duty_period_id</text><text class="col-type" x="242" y="78">INTEGER</text><text class="col-null" x="456" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="490" y2="86"/>
+    <text class="col-key-fk" x="10" y="102">FK,UK</text><text class="col-name" x="62" y="102">required_position_id</text><text class="col-type" x="242" y="102">INTEGER</text><text class="col-null" x="456" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="490" y2="110"/>
+    <text class="col-key-uk" x="10" y="126">UK</text><text class="col-name" x="62" y="126">assignment_version</text><text class="col-type" x="242" y="126">SMALLINT DEF 1 (&gt;= 1)</text><text class="col-null" x="456" y="126">NN</text>
+    <line class="row-line" x1="0" y1="134" x2="490" y2="134"/>
+    <text class="col-name" x="62" y="150">status</text><text class="col-type" x="242" y="150">VARCHAR(16) DEF 'ACTIVE'</text><text class="col-null" x="456" y="150">NN</text>
+    <rect class="foot-bg" x="2" y="156" width="486" height="34" rx="4"/>
+    <text class="tbl-foot" x="10" y="170">UK (duty_period_id, required_position_id, assignment_version)</text>
+    <text class="tbl-foot-accent" x="10" y="185">TRG R05: 1 ACTIVE/(crew,leg) · TRG R06: leg inside duty window</text>
+  </g>
+
+  <!-- Table 17: swap_items (Weak Entity) -->
+  <g transform="translate(1220, 950)">
+    <rect class="tbl-box-weak" x="0" y="0" width="470" height="170"/>
+    <path class="tbl-hdr" d="M 6 0 L 464 0 Q 470 0 470 6 L 470 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">swap_items</text>
+    <text class="tbl-tag" x="294" y="21">WEAK ENTITY · TRG R09</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="66" y="54">swap_item_id</text><text class="col-type" x="275" y="54">INT IDENTITY</text><text class="col-null" x="434" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="470" y2="62"/>
+    <text class="col-key-fk" x="10" y="78">FK,UK</text><text class="col-name" x="66" y="78">roster_swap_id</text><text class="col-type" x="275" y="78">INTEGER</text><text class="col-null" x="434" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="470" y2="86"/>
+    <text class="col-key-fk" x="10" y="102">FK,UK</text><text class="col-name" x="66" y="102">outgoing_assignment_id</text><text class="col-type" x="275" y="102">INTEGER</text><text class="col-null" x="434" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="470" y2="110"/>
+    <text class="col-key-fk" x="10" y="126">FK,PUK</text><text class="col-name" x="66" y="126">replacement_assignment_id</text><text class="col-type" x="275" y="126">INTEGER</text><text class="col-null" x="428" y="126">NULL</text>
+    <rect class="foot-bg" x="2" y="133" width="466" height="35" rx="4"/>
+    <text class="tbl-foot" x="10" y="147">UK (roster_swap_id, outgoing_assignment_id) · CK (rep &lt;&gt; out)</text>
+    <text class="tbl-foot-accent" x="10" y="162">PUK (replacement) WHERE NOT NULL · Same required_position_id</text>
+  </g>
+
+  <!-- Table 16: roster_swaps -->
+  <g transform="translate(1770, 960)">
+    <rect class="tbl-box" x="0" y="0" width="370" height="148"/>
+    <path class="tbl-hdr" d="M 6 0 L 364 0 Q 370 0 370 6 L 370 34 L 0 34 L 0 6 Q 0 0 6 0 Z"/>
+    <text class="tbl-name" x="12" y="22">roster_swaps</text>
+    <text class="tbl-tag" x="258" y="21">TIER 1 · TRG R09</text>
+    <text class="col-key-pk" x="10" y="54">PK</text><text class="col-name-pk" x="48" y="54">roster_swap_id</text><text class="col-type" x="192" y="54">INT IDENTITY</text><text class="col-null" x="338" y="54">NN</text>
+    <line class="row-line" x1="0" y1="62" x2="370" y2="62"/>
+    <text class="col-key-uk" x="10" y="78">UK</text><text class="col-name" x="48" y="78">swap_ref</text><text class="col-type" x="192" y="78">VARCHAR(64)</text><text class="col-null" x="338" y="78">NN</text>
+    <line class="row-line" x1="0" y1="86" x2="370" y2="86"/>
+    <text class="col-name" x="48" y="102">requested_ts</text><text class="col-type" x="192" y="102">TIMESTAMPTZ NOW</text><text class="col-null" x="338" y="102">NN</text>
+    <line class="row-line" x1="0" y1="110" x2="370" y2="110"/>
+    <text class="col-name" x="48" y="124">status</text><text class="col-type" x="192" y="124">VARCHAR(16) PEND</text><text class="col-null" x="338" y="124">NN</text>
+    <rect class="foot-bg" x="1" y="130" width="368" height="17" rx="4"/>
+    <text class="tbl-foot-accent" x="10" y="142">BEFORE UPD APPROVED: &gt;=1 item &amp; all replacements non-null</text>
+  </g>
+
+  <!-- ================= FOOTER SUMMARY BAR ================= -->
+  <rect class="legend-box" x="40" y="1170" width="2100" height="66"/>
+  <text class="section-label" x="60" y="1194">Schema Verification Metrics &amp; Gate 2 Lock Summary</text>
+  <text class="legend-txt" x="60" y="1218">17 Tables in Strict 3NF (16 Surrogate IDENTITY PKs + 1 Composite PK)  |  21 FKs (16 RESTRICT, 5 CASCADE)  |  15 UNIQUE + 41 CHECK + 1 GiST EXCLUDE  |  8 Triggers (4 Guard + 4 Auto-Flag)  |  2 Validation Functions  |  19 Explicit B-Tree Indexes (2 Partial Unique + 17 Perf) + 1 GiST = 20 Non-PK/UK Indexes</text>
+</svg>

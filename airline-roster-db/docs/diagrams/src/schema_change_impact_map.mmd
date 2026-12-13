@@ -1,0 +1,58 @@
+%% Legal to Fly — Schema Change Impact Map (Surprise Modification Walkthrough)
+%% Author: Shehab Hossam El-Din Helmy Mohamed (931230153)
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i schema_change_impact_map.mmd -o ../schema_change_impact_map.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","lineColor":"#334155","primaryTextColor":"#334155","clusterBkg":"#F8FAFC","clusterBorder":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+flowchart LR
+  accTitle: Schema Change Impact Map for Surprise Business Rule Defense
+  accDescr: Structural propagation paths mapping five surprise business rule modifications to affected tables, DDL alterations, triggers, and downstream SQL queries.
+
+  subgraph CR["Surprise Change Requests (Dec 19 Defense)"]
+    direction TB
+    CR1["CR-1: Reserve & Standby Shifts<br/>(Airport Standby / Home Reserve, Q4)"]
+    CR2["CR-2: Aircraft Sub-Type Cross-Qualifications<br/>(Common Type Ratings + Differences Training)"]
+    CR3["CR-3: International Crew Rest Differentials<br/>(14h–24h Rest for Long-Haul / Timezones, Q2)"]
+    CR4["CR-4: Route Cabin Language Matrix<br/>(Min Speakers & Level per Leg, Q11)"]
+    CR5["CR-5: Multi-Day Pairing Home-Base Policy<br/>(Start & Return per Trip, Q5–Q6)"]
+  end
+
+  subgraph TBL["Affected Existing & New 3NF Tables"]
+    direction TB
+    T_DP["ALTER: duty_periods<br/>NEW: duty_types"]
+    T_AC["UNCHANGED: aircraft_types, qualification_types<br/>NEW: aircraft_type_cross_qualifications"]
+    T_AP["ALTER: airports (country_code)<br/>NEW: rest_policies"]
+    T_LG["UNCHANGED: crew_qualifications (proficiency_level ready)<br/>NEW: leg_language_requirements"]
+    T_PR["ALTER: duty_periods (pairing_id NULL)<br/>NEW: pairings"]
+  end
+
+  subgraph DDL["DDL Constraints, FKs & Trigger Updates"]
+    direction TB
+    D1["Seed duty_types BEFORE FK; FK: duty_type_id -> duty_types<br/>FK: standby_base_id -> bases; CHECK base req<br/>GiST EXCLUDE works unchanged; guard allows_leg_assign"]
+    D2["CPK: (source_aircraft_type_id, target_aircraft_type_id)<br/>FK: requires_diff_qual_id -> qualification_types<br/>Update R10 aircraft-swap trigger & R04 eligibility fn"]
+    D3["CHECK: country_code ~ '^[A-Z]{2}$'<br/>CHECK: required_rest_hours >= 12.00<br/>Update fn_check_duty_rest_gap() policy lookup"]
+    D4["UK: (flight_leg_id, qualification_type_id)<br/>FK: flight_leg_id [DEL CASCADE]<br/>CHECK: min_speakers > 0, level BETWEEN 1 AND 6"]
+    D5["FK: duty_periods(pairing_id -> pairings)<br/>FK: pairings(crew_member_id, home_base_id)<br/>CHECK: pairing end_ts > start_ts"]
+  end
+
+  subgraph QRY["Downstream SQL Query Impact (03_queries.sql)"]
+    direction TB
+    Q1["Q1 Replacement Pool: prioritize standby crew at base<br/>R03 Cumulative Duty Audit: multiply by credit_factor"]
+    Q2["Q1 Qualified Crew: LEFT JOIN cross-qualification map<br/>Q3 30-Day Expiry: include differences endorsements"]
+    Q3["Q1 >=12h Rest Check: replace static 12h with<br/>dynamic policy rest_hours per prior duty haul"]
+    Q4["Q2 Understaffed Legs: add language-coverage check<br/>joining crew_qualifications.proficiency_level"]
+    Q5["R07 Home-Base Audit: evaluate first/last leg<br/>per pairing_id instead of per duty_period_id"]
+  end
+
+  CR1 --> T_DP --> D1 --> Q1
+  CR2 --> T_AC --> D2 --> Q2
+  CR3 --> T_AP --> D3 --> Q3
+  CR4 --> T_LG --> D4 --> Q4
+  CR5 --> T_PR --> D5 --> Q5
+
+  classDef trigger fill:#FFFFFF,stroke:#2563EB,stroke-width:2px,color:#334155;
+  classDef tbl fill:#F8FAFC,stroke:#334155,stroke-width:1.5px,color:#334155;
+  classDef ddl fill:#FFFFFF,stroke:#334155,stroke-width:1.5px,color:#334155;
+  classDef qry fill:#F8FAFC,stroke:#2563EB,stroke-width:1.5px,color:#334155;
+  class CR1,CR2,CR3,CR4,CR5 trigger;
+  class T_DP,T_AC,T_AP,T_LG,T_PR tbl;
+  class D1,D2,D3,D4,D5 ddl;
+  class Q1,Q2,Q3,Q4,Q5 qry;
