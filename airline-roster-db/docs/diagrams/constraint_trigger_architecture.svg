@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1180" viewBox="0 0 1680 1180" role="img" aria-labelledby="title desc">
+  <title id="title">Legal to Fly — Physical Database Constraint &amp; Trigger Enforcement Architecture</title>
+  <desc id="desc">Four-layer PostgreSQL enforcement architecture routing rules R01 through R10 across declarative DDL, BEFORE guard triggers, AFTER auto-flagging triggers, transactional validation functions, and compliance SQL queries.</desc>
+  <defs>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 23px; font-weight: 700; fill: #334155; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #64748B; }
+      .layer-box { fill: #F8FAFC; stroke: #334155; stroke-width: 1.6; rx: 8; ry: 8; }
+      .layer-box-accent { fill: #F8FAFC; stroke: #2563EB; stroke-width: 1.8; rx: 8; ry: 8; }
+      .sub-box { fill: #FFFFFF; stroke: #334155; stroke-width: 1.3; rx: 6; ry: 6; }
+      .card { fill: #FFFFFF; stroke: #334155; stroke-width: 1.4; rx: 6; ry: 6; }
+      .card-accent { fill: #FFFFFF; stroke: #2563EB; stroke-width: 1.6; rx: 6; ry: 6; }
+      .entry-box { fill: #FFFFFF; stroke: #2563EB; stroke-width: 2.2; rx: 8; ry: 8; }
+      .store-box { fill: #EFF6FF; stroke: #2563EB; stroke-width: 2.2; rx: 8; ry: 8; }
+      .layer-title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #334155; }
+      .layer-title-accent { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #2563EB; }
+      .card-title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #334155; }
+      .card-code { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; font-weight: 700; fill: #2563EB; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #334155; }
+      .body-muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.8px; fill: #334155; }
+      .badge-bg { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1; rx: 4; ry: 4; }
+      .badge-slate { fill: #F8FAFC; stroke: #334155; stroke-width: 1; rx: 4; ry: 4; }
+      .badge-txt { font-family: 'Consolas', monospace; font-size: 10px; font-weight: 700; fill: #2563EB; }
+      .badge-txt-slate { font-family: 'Consolas', monospace; font-size: 10px; font-weight: 700; fill: #334155; }
+      .flow { fill: none; stroke: #334155; stroke-width: 2; }
+      .flow-accent { fill: none; stroke: #2563EB; stroke-width: 2; stroke-dasharray: 6 3; }
+      .pill { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1; rx: 10; ry: 10; }
+      .pill-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #334155; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1680" height="1180"/>
+
+  <!-- Header Banner -->
+  <rect x="0" y="0" width="1680" height="82" fill="#F8FAFC"/>
+  <line x1="0" y1="82" x2="1680" y2="82" stroke="#334155" stroke-width="1.5"/>
+  <text class="title" x="40" y="38">Legal to Fly — Physical Database Constraint &amp; Trigger Enforcement Architecture</text>
+  <text class="subtitle" x="40" y="62">Prepared by Shehab Hossam El-Din Helmy Mohamed (ID: 931230153) · Four-Layer Defense-in-Depth Pipeline Mapping Business Rules R01–R10 to PostgreSQL 15+</text>
+
+  <!-- Entry Transaction Node -->
+  <rect class="entry-box" x="340" y="100" width="1000" height="52"/>
+  <text class="layer-title-accent" x="840" y="122" text-anchor="middle">Incoming Roster, Schedule, Absence, or Swap DML Transaction</text>
+  <text class="body-muted" x="840" y="141" text-anchor="middle">INSERT / UPDATE / DELETE executed against airline_roster_db inside an atomic PostgreSQL transaction</text>
+
+  <!-- Arrow Entry -> Layer 1 -->
+  <line class="flow" x1="840" y1="152" x2="840" y2="184" marker-end="url(#arr)"/>
+
+  <!-- ==================== LAYER 1: DECLARATIVE DDL ==================== -->
+  <rect class="layer-box" x="40" y="186" width="1600" height="202"/>
+  <text class="layer-title" x="60" y="212">LAYER 1 — Declarative DDL Engine (Evaluated Synchronously by PostgreSQL Storage Engine)</text>
+  <rect class="badge-slate" x="1352" y="196" width="268" height="22"/>
+  <text class="badge-txt-slate" x="1486" y="211" text-anchor="middle">FAILURE: HARD REJECT (SQLSTATE 23xxx)</text>
+
+  <!-- L1 Card 1 -->
+  <rect class="card" x="60" y="228" width="372" height="146"/>
+  <text class="card-title" x="76" y="250">Primary, Composite &amp; Foreign Keys</text>
+  <rect class="badge-bg" x="358" y="236" width="60" height="18"/><text class="badge-txt" x="388" y="249" text-anchor="middle">R01/R05</text>
+  <text class="mono" x="76" y="274">• 16 Surrogate IDENTITY PKs</text>
+  <text class="mono" x="76" y="294">• 1 Composite PK (rank_id, crew_pos_id)</text>
+  <text class="mono" x="76" y="314">• 21 Foreign Keys (ON UPDATE RESTRICT)</text>
+  <text class="body-muted" x="76" y="338">16 ON DEL RESTRICT protect audit lineage;</text>
+  <text class="body-muted" x="76" y="355">5 ON DEL CASCADE clean draft/weak items.</text>
+
+  <!-- L1 Card 2 -->
+  <rect class="card" x="456" y="228" width="372" height="146"/>
+  <text class="card-title" x="472" y="250">Natural &amp; Partial Unique Keys</text>
+  <rect class="badge-bg" x="720" y="236" width="94" height="18"/><text class="badge-txt" x="767" y="249" text-anchor="middle">R01/R02/R09</text>
+  <text class="mono" x="472" y="274">• 15 Natural Business UNIQUE Keys</text>
+  <text class="mono" x="472" y="294">• PUK: duty_periods(crew, report_ts)</text>
+  <text class="mono" x="484" y="310">WHERE status = 'ACTIVE'</text>
+  <text class="mono" x="472" y="330">• PUK: swap_items(replacement_asgn_id)</text>
+  <text class="mono" x="484" y="346">WHERE replacement_asgn_id IS NOT NULL</text>
+  <text class="body-muted" x="472" y="364">Eliminates business duplicates independently of IDs.</text>
+
+  <!-- L1 Card 3 -->
+  <rect class="card" x="852" y="228" width="372" height="146"/>
+  <text class="card-title" x="868" y="250">41 Row-Level CHECK Constraints</text>
+  <rect class="badge-bg" x="1126" y="236" width="84" height="18"/><text class="badge-txt" x="1168" y="249" text-anchor="middle">R01/R04</text>
+  <text class="mono" x="868" y="274">• expiry_date &gt; issue_date</text>
+  <text class="mono" x="868" y="292">• release_ts &gt; report_ts; end_ts &gt; start_ts</text>
+  <text class="mono" x="868" y="310">• min_count &gt; 0; dep_airport &lt;&gt; arr_airport</text>
+  <text class="mono" x="868" y="328">• Valid rank_code &amp; position_code domains</text>
+  <text class="mono" x="868" y="346">• TYPE_RATING =&gt; aircraft_type NOT NULL</text>
+  <text class="mono" x="868" y="364">• replacement_id &lt;&gt; outgoing_id (no self-swap)</text>
+
+  <!-- L1 Card 4 -->
+  <rect class="card-accent" x="1248" y="228" width="372" height="146"/>
+  <text class="card-title" x="1264" y="250">GiST Exclusion Constraint (btree_gist)</text>
+  <rect class="badge-bg" x="1528" y="236" width="78" height="18"/><text class="badge-txt" x="1567" y="249" text-anchor="middle">R02 OVERLAP</text>
+  <text class="card-code" x="1264" y="274">ex_duty_periods_no_overlap</text>
+  <text class="mono" x="1264" y="294">EXCLUDE USING GIST (</text>
+  <text class="mono" x="1276" y="310">crew_member_id WITH =,</text>
+  <text class="mono" x="1276" y="326">tstzrange(report_ts, release_ts, '[)') &amp;&amp;</text>
+  <text class="mono" x="1264" y="342">) WHERE status IN ('ACTIVE','COMPLETED')</text>
+  <text class="body-muted" x="1264" y="364">Blocks overlap; permits &lt;12h audit &amp; touching edges.</text>
+
+  <!-- Arrow Layer 1 -> Layer 2 -->
+  <line class="flow" x1="840" y1="388" x2="840" y2="424" marker-end="url(#arr)"/>
+  <rect class="pill" x="690" y="395" width="300" height="22"/>
+  <text class="pill-txt" x="840" y="410" text-anchor="middle">Passes Structural &amp; Temporal DDL Checks</text>
+
+  <!-- ==================== LAYER 2: PL/pgSQL TRIGGER ENGINE ==================== -->
+  <rect class="layer-box" x="40" y="426" width="1600" height="256"/>
+  <text class="layer-title" x="60" y="452">LAYER 2 — PL/pgSQL Trigger Engine (Cross-Table Invariants Preserving 3NF &amp; Real-Time Disruption Flagging)</text>
+
+  <!-- Layer 2a: BEFORE Guard Triggers -->
+  <rect class="sub-box" x="60" y="464" width="768" height="204"/>
+  <text class="card-title" x="76" y="486">Layer 2a — BEFORE Guard Triggers (Hard Invariants)</text>
+  <rect class="badge-slate" x="636" y="471" width="178" height="20"/><text class="badge-txt-slate" x="725" y="485" text-anchor="middle">REJECT: 23505 / 23514</text>
+
+  <rect class="card" x="76" y="498" width="736" height="48"/>
+  <text class="card-code" x="88" y="517">trg_leg_assignments_unique_active_crew_leg</text>
+  <rect class="badge-bg" x="756" y="504" width="44" height="17"/><text class="badge-txt" x="778" y="516" text-anchor="middle">R05</text>
+  <text class="body-muted" x="88" y="536">Blocks duplicate ACTIVE placement per (crew_member_id, flight_leg_id) across joins without denormalizing 3NF.</text>
+
+  <rect class="card" x="76" y="553" width="736" height="48"/>
+  <text class="card-code" x="88" y="572">trg_leg_assignments_duty_window</text>
+  <rect class="badge-bg" x="756" y="559" width="44" height="17"/><text class="badge-txt" x="778" y="571" text-anchor="middle">R06</text>
+  <text class="body-muted" x="88" y="591">Requires leg [sched_dep_ts, sched_arr_ts) to fit inside non-CANCELLED duty_periods [report_ts, release_ts).</text>
+
+  <rect class="card" x="76" y="608" width="736" height="48"/>
+  <text class="card-code" x="88" y="627">trg_swap_items_integrity + trg_roster_swaps_approval_check</text>
+  <rect class="badge-bg" x="756" y="614" width="44" height="17"/><text class="badge-txt" x="778" y="626" text-anchor="middle">R09</text>
+  <text class="body-muted" x="88" y="646">Enforces matching required_position_id, non-null replacement, max 1 approved outgoing, &amp; blocks deleting APPROVED swaps.</text>
+
+  <!-- Layer 2b: AFTER Auto-Flagging Triggers -->
+  <rect class="sub-box" x="852" y="464" width="768" height="204"/>
+  <text class="card-title" x="868" y="486">Layer 2b — AFTER Auto-Flagging Triggers (Disruption Handling)</text>
+  <rect class="badge-bg" x="1420" y="471" width="186" height="20"/><text class="badge-txt" x="1513" y="485" text-anchor="middle">ACTION: SAVE &amp; FLAG</text>
+
+  <rect class="card" x="868" y="498" width="736" height="48"/>
+  <text class="card-code" x="880" y="517">trg_absences_flag_future_assignments</text>
+  <rect class="badge-bg" x="1548" y="504" width="44" height="17"/><text class="badge-txt" x="1570" y="516" text-anchor="middle">R08</text>
+  <text class="body-muted" x="880" y="536">Saves sick report atomically; flips overlapping future ACTIVE assignments to FLAGGED while preserving COMPLETED work.</text>
+
+  <rect class="card" x="868" y="553" width="736" height="48"/>
+  <text class="card-code" x="880" y="572">trg_flight_legs_schedule_change_flag</text>
+  <rect class="badge-bg" x="1548" y="559" width="44" height="17"/><text class="badge-txt" x="1570" y="571" text-anchor="middle">R10</text>
+  <text class="body-muted" x="880" y="591">Aircraft swap or retiming flags unrated/unmedicated ACTIVE crew, duty-window overflows, or absence overlaps.</text>
+
+  <rect class="card" x="868" y="608" width="736" height="48"/>
+  <text class="card-code" x="880" y="627">trg_duty_periods_window_change_flag + trg_crew_qualifications_change_flag</text>
+  <rect class="badge-bg" x="1526" y="614" width="66" height="17"/><text class="badge-txt" x="1559" y="626" text-anchor="middle">R06/R10</text>
+  <text class="body-muted" x="880" y="646">Shrunk/cancelled duty OR revoked/shortened type rating/medical auto-flags impacted future ACTIVE assignments.</text>
+
+  <!-- Arrow Layer 2 -> Storage -->
+  <line class="flow" x1="840" y1="682" x2="840" y2="714" marker-end="url(#arr)"/>
+
+  <!-- Committed Storage Band -->
+  <rect class="store-box" x="280" y="716" width="1120" height="54"/>
+  <text class="layer-title-accent" x="840" y="739" text-anchor="middle">Committed PostgreSQL 15+ Relational Storage (airline_roster_db)</text>
+  <text class="body" x="840" y="758" text-anchor="middle">17 Normalized 3NF Tables · 19 Explicit B-Tree Indexes (2 Partial Unique + 17 Perf) + 1 GiST Exclusion Index (20 Non-PK/UK Total) · 8 Triggers</text>
+
+  <!-- Split Arrows Storage <-> Layer 3 & Layer 4 -->
+  <path class="flow-accent" d="M 600 770 L 600 798" marker-end="url(#arr-blue)"/>
+  <path class="flow" d="M 1080 770 L 1080 798" marker-end="url(#arr)"/>
+
+  <!-- ==================== LAYER 3: TRANSACTIONAL FUNCTIONS ==================== -->
+  <rect class="layer-box-accent" x="40" y="800" width="784" height="272"/>
+  <text class="layer-title-accent" x="60" y="826">LAYER 3 — Transactional Validation Functions (Pre-Publish / Pre-Approve Gate)</text>
+  <text class="body-muted" x="60" y="844">Invoked by application transactions prior to publishing rosters or approving swaps; permits edge-case audit seeding.</text>
+
+  <rect class="card" x="60" y="858" width="744" height="94"/>
+  <text class="card-code" x="76" y="880">fn_check_duty_rest_gap(p_crew_member_id, p_duty_period_id, p_min_rest_hours DEFAULT 12.0)</text>
+  <rect class="badge-bg" x="736" y="864" width="54" height="18"/><text class="badge-txt" x="763" y="877" text-anchor="middle">R02</text>
+  <text class="body" x="76" y="902">• Evaluates BOTH preceding (BEFORE) and succeeding (AFTER) active/completed duty periods.</text>
+  <text class="body" x="76" y="921">• Exact microsecond epoch comparison: 12h 00m (43,200s) PASSES; 11h 59m (43,140s) FAILS.</text>
+  <text class="body-muted" x="76" y="940">Uses index: idx_duty_periods_crew_release (crew_member_id, release_ts, report_ts).</text>
+
+  <rect class="card" x="60" y="964" width="744" height="94"/>
+  <text class="card-code" x="76" y="986">fn_check_assignment_eligibility(p_duty_period_id, p_required_position_id)</text>
+  <rect class="badge-bg" x="634" y="970" width="156" height="18"/><text class="badge-txt" x="712" y="983" text-anchor="middle">R01/R04/R05/R06/R08</text>
+  <text class="body" x="76" y="1008">• Returns 6 per-rule diagnostics: R01_CREW_ACTIVE, R05_RANK (rank_position_eligibilities), R06_DUTY,</text>
+  <text class="body" x="86" y="1026">R04_TYPE_RATING (active rating covering full leg), R04_MEDICAL (active medical), &amp; R08_ABSENCE.</text>
+  <text class="body-muted" x="76" y="1045">Uses indexes: pk_rank_position_eligibilities, idx_crew_quals_crew_type_expiry, idx_absences_crew_window.</text>
+
+  <!-- ==================== LAYER 4: COMPLIANCE & ANALYTICAL SQL ==================== -->
+  <rect class="layer-box" x="856" y="800" width="784" height="272"/>
+  <text class="layer-title" x="876" y="826">LAYER 4 — Compliance &amp; Analytical SQL Queries (03_queries.sql)</text>
+  <text class="body-muted" x="876" y="844">Read-only operational compliance checks accelerated by targeted partial and composite indexes.</text>
+
+  <rect class="card" x="876" y="858" width="744" height="94"/>
+  <text class="card-title" x="892" y="880">3 Mandatory Operational Compliance Queries</text>
+  <rect class="badge-bg" x="1484" y="864" width="122" height="18"/><text class="badge-txt" x="1545" y="877" text-anchor="middle">R02/R04/R05</text>
+  <text class="body" x="892" y="902">• Q1: Qualified crew for aircraft A with &gt;=12h rest before leg L (idx_duty_periods_crew_release)</text>
+  <text class="body" x="892" y="921">• Q2: Flight legs with missing required positions (idx_leg_assignments_req_pos_active)</text>
+  <text class="body" x="892" y="940">• Q3: Credentials expiring within 30 days assigned past expiry (idx_crew_quals_active_expiry)</text>
+
+  <rect class="card" x="876" y="964" width="744" height="94"/>
+  <text class="card-title" x="892" y="986">5+ Extended Operational &amp; Audit Queries</text>
+  <rect class="badge-slate" x="1454" y="970" width="152" height="18"/><text class="badge-txt-slate" x="1530" y="983" text-anchor="middle">R03/R07/R08/R09/R10</text>
+  <text class="body" x="892" y="1008">• R03 Cumulative duty-hour violation audit | R07 Home-base departure/return mismatch audit</text>
+  <text class="body" x="892" y="1026">• R08 Sick-call replacement candidates | R09 Chained swap lineage audit (idx_swap_items_outgoing_asgn)</text>
+  <text class="body" x="892" y="1045">• R10 Open FLAGGED assignment exception queue &amp; crew utilization by operational rank</text>
+
+  <!-- ==================== FOOTER RULE MATRIX BAR ==================== -->
+  <rect class="sub-box" x="40" y="1094" width="1600" height="64" fill="#F8FAFC"/>
+  <text class="card-title" x="60" y="1118">End-to-End Business Rule Coverage Traceability (R01–R10)</text>
+  <text class="mono" x="60" y="1142">R01: L1 DDL + L3  |  R02: L1 GiST + L3 fn_rest + L4 Q1  |  R03: L4 Audit  |  R04: L1 CK + L3 fn_elig + L4 Q3  |  R05: L1 CPK + L2a TRG + L3 + L4 Q2  |  R06: L2a/2b TRG + L3  |  R07: L4  |  R08: L2b + L3 + L4  |  R09: L1 + L2a + L4  |  R10: L2b + L4</text>
+</svg>

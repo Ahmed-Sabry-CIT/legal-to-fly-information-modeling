@@ -1,0 +1,300 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1156" viewBox="0 0 1840 1156" role="img" aria-labelledby="title desc">
+  <title id="title">Legal to Fly — Schema Change Impact Map (Surprise Modification Walkthrough)</title>
+  <desc id="desc">Structural propagation map tracing five surprise business rule modifications through impacted 3NF tables, DDL and trigger alterations, and downstream SQL query updates for live oral defense.</desc>
+  <defs>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 23px; font-weight: 700; fill: #334155; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #64748B; }
+      .col-hdr { fill: #F8FAFC; stroke: #334155; stroke-width: 1.5; rx: 6; ry: 6; }
+      .col-hdr-blue { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1.6; rx: 6; ry: 6; }
+      .col-hdr-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #334155; letter-spacing: 0.4px; }
+      .col-hdr-txt-blue { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #2563EB; letter-spacing: 0.4px; }
+      .card-cr { fill: #FFFFFF; stroke: #2563EB; stroke-width: 2; rx: 6; ry: 6; }
+      .card-tbl { fill: #F8FAFC; stroke: #334155; stroke-width: 1.5; rx: 6; ry: 6; }
+      .card-ddl { fill: #FFFFFF; stroke: #334155; stroke-width: 1.5; rx: 6; ry: 6; }
+      .card-qry { fill: #F8FAFC; stroke: #2563EB; stroke-width: 1.5; rx: 6; ry: 6; }
+      .cr-code { font-family: 'Consolas', monospace; font-size: 11px; font-weight: 700; fill: #2563EB; }
+      .card-title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #334155; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.3px; fill: #334155; }
+      .body-muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.8px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.8px; fill: #334155; }
+      .mono-blue { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.8px; font-weight: 700; fill: #2563EB; }
+      .badge-new { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1; rx: 4; ry: 4; }
+      .badge-alt { fill: #FFFFFF; stroke: #334155; stroke-width: 1; rx: 4; ry: 4; }
+      .badge-txt-b { font-family: 'Consolas', monospace; font-size: 9.8px; font-weight: 700; fill: #2563EB; }
+      .badge-txt-s { font-family: 'Consolas', monospace; font-size: 9.8px; font-weight: 700; fill: #334155; }
+      .arr-line { fill: none; stroke: #334155; stroke-width: 1.8; }
+      .arr-line-b { fill: none; stroke: #2563EB; stroke-width: 1.8; }
+      .footer-box { fill: #F8FAFC; stroke: #334155; stroke-width: 1.4; rx: 6; ry: 6; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1840" height="1156"/>
+
+  <!-- Header Banner -->
+  <rect x="0" y="0" width="1840" height="82" fill="#F8FAFC"/>
+  <line x1="0" y1="82" x2="1840" y2="82" stroke="#334155" stroke-width="1.5"/>
+  <text class="title" x="40" y="38">Legal to Fly — Schema Change Impact Map (Surprise Modification Walkthrough)</text>
+  <text class="subtitle" x="40" y="62">Prepared by Shehab Hossam El-Din Helmy Mohamed (ID: 931230153) · Live Oral Defense Reference (December 19, 2026) · Zero-Breakage 3NF Propagation Paths</text>
+
+  <!-- Column Headers -->
+  <rect class="col-hdr-blue" x="40" y="102" width="360" height="38"/>
+  <text class="col-hdr-txt-blue" x="220" y="126" text-anchor="middle">1. SURPRISE BUSINESS RULE REQUEST</text>
+
+  <rect class="col-hdr" x="446" y="102" width="390" height="38"/>
+  <text class="col-hdr-txt" x="641" y="126" text-anchor="middle">2. IMPACTED &amp; NEW 3NF TABLES</text>
+
+  <rect class="col-hdr" x="882" y="102" width="450" height="38"/>
+  <text class="col-hdr-txt" x="1107" y="126" text-anchor="middle">3. DDL, FK, CONSTRAINT &amp; TRIGGER UPDATES</text>
+
+  <rect class="col-hdr-blue" x="1378" y="102" width="422" height="38"/>
+  <text class="col-hdr-txt-blue" x="1589" y="126" text-anchor="middle">4. DOWNSTREAM SQL QUERY IMPACTS</text>
+
+  <!-- ==================== LANE 1: CR-1 RESERVE / STANDBY SHIFTS ==================== -->
+  <g transform="translate(0, 158)">
+    <!-- Col 1 -->
+    <rect class="card-cr" x="40" y="0" width="360" height="158"/>
+    <text class="cr-code" x="56" y="24">CR-1 · DEFENSE PRIORITY (PAGE 10, Q4)</text>
+    <text class="card-title" x="56" y="46">Reserve &amp; Standby Duty Shifts</text>
+    <text class="body" x="56" y="70">Add Airport Standby (ASB) &amp; Home Reserve</text>
+    <text class="body" x="56" y="88">(RES) shifts that block overlapping flights,</text>
+    <text class="body" x="56" y="106">carry fractional cumulative duty credit,</text>
+    <text class="body" x="56" y="124">and convert to active duty on callout.</text>
+    <text class="body-muted" x="56" y="145">Rules touched: R02, R03, R06, R08</text>
+    <line class="arr-line-b" x1="400" y1="79" x2="444" y2="79" marker-end="url(#arrow-b)"/>
+
+    <!-- Col 2 -->
+    <rect class="card-tbl" x="446" y="0" width="390" height="158"/>
+    <rect class="badge-new" x="462" y="14" width="68" height="19"/><text class="badge-txt-b" x="496" y="27" text-anchor="middle">NEW 3NF</text>
+    <text class="mono-blue" x="538" y="28">duty_types</text>
+    <text class="mono" x="462" y="48">(duty_type_id PK, duty_type_code UK,</text>
+    <text class="mono" x="462" y="64"> credit_factor, allows_leg_assign)</text>
+    <line x1="462" y1="78" x2="820" y2="78" stroke="#CBD5E1" stroke-width="1"/>
+    <rect class="badge-alt" x="462" y="90" width="68" height="19"/><text class="badge-txt-s" x="496" y="103" text-anchor="middle">ALTER</text>
+    <text class="mono" x="538" y="104" font-weight="700">duty_periods</text>
+    <text class="mono" x="462" y="124">+ duty_type_id FK DEFAULT 1 (seed first!)</text>
+    <text class="mono" x="462" y="142">+ standby_base_id FK NULL -&gt; bases</text>
+    <line class="arr-line" x1="836" y1="79" x2="880" y2="79" marker-end="url(#arrow)"/>
+
+    <!-- Col 3 -->
+    <rect class="card-ddl" x="882" y="0" width="450" height="158"/>
+    <text class="card-title" x="898" y="24">DDL &amp; Trigger Propagation</text>
+    <text class="mono" x="898" y="46">• Seed duty_types rows BEFORE adding FK</text>
+    <text class="mono" x="898" y="64">• FK: duty_type_id -&gt; duty_types [RES]</text>
+    <text class="mono" x="898" y="82">• FK: standby_base_id -&gt; bases; CHECK req</text>
+    <text class="mono" x="898" y="100">• CHECK: credit_factor BETWEEN 0 AND 1</text>
+    <text class="body" x="898" y="122">• GiST EXCLUDE works unchanged (zero edit!)</text>
+    <text class="body" x="898" y="141">• TRG R06: verify allows_leg_assign = TRUE</text>
+    <line class="arr-line" x1="1332" y1="79" x2="1376" y2="79" marker-end="url(#arrow)"/>
+
+    <!-- Col 4 -->
+    <rect class="card-qry" x="1378" y="0" width="422" height="158"/>
+    <text class="card-title" x="1394" y="24">Query &amp; Compliance Impact</text>
+    <text class="body" x="1394" y="48">• <tspan font-weight="700">Q1 Replacement Pool:</tspan> rank crew already on</text>
+    <text class="body" x="1404" y="65">AIRPORT_STANDBY at leg dep airport first.</text>
+    <text class="body" x="1394" y="89">• <tspan font-weight="700">R03 Cumulative Duty:</tspan> sum weighted hours</text>
+    <text class="mono" x="1404" y="107">(release_ts - report_ts) * credit_factor</text>
+    <text class="body-muted" x="1394" y="140">Zero breaking changes to Q2, Q3, or swap queries.</text>
+  </g>
+
+  <!-- ==================== LANE 2: CR-2 AIRCRAFT SUB-TYPE CROSS-QUALS ==================== -->
+  <g transform="translate(0, 336)">
+    <!-- Col 1 -->
+    <rect class="card-cr" x="40" y="0" width="360" height="158"/>
+    <text class="cr-code" x="56" y="24">CR-2 · DEFENSE PRIORITY (PAGE 10)</text>
+    <text class="card-title" x="56" y="46">Aircraft Sub-Type Cross-Qualifications</text>
+    <text class="body" x="56" y="70">Allow common-family ratings (e.g., B737-800</text>
+    <text class="body" x="56" y="88">pilots operating B737-MAX8) subject to an</text>
+    <text class="body" x="56" y="106">optional differences-training endorsement</text>
+    <text class="body" x="56" y="124">without duplicating base type ratings.</text>
+    <text class="body-muted" x="56" y="145">Rules touched: R04, R10</text>
+    <line class="arr-line-b" x1="400" y1="79" x2="444" y2="79" marker-end="url(#arrow-b)"/>
+
+    <!-- Col 2 -->
+    <rect class="card-tbl" x="446" y="0" width="390" height="158"/>
+    <rect class="badge-new" x="462" y="14" width="68" height="19"/><text class="badge-txt-b" x="496" y="27" text-anchor="middle">NEW 3NF</text>
+    <text class="mono-blue" x="538" y="28">aircraft_type_cross_qualifications</text>
+    <text class="mono" x="462" y="48">(source_aircraft_type_id CPK/FK,</text>
+    <text class="mono" x="462" y="64"> target_aircraft_type_id CPK/FK,</text>
+    <text class="mono" x="462" y="80"> requires_diff_qual_id FK NULL)</text>
+    <line x1="462" y1="94" x2="820" y2="94" stroke="#CBD5E1" stroke-width="1"/>
+    <rect class="badge-alt" x="462" y="106" width="84" height="19"/><text class="badge-txt-s" x="504" y="119" text-anchor="middle">UNCHANGED</text>
+    <text class="body-muted" x="554" y="119">aircraft_types, qualification_types,</text>
+    <text class="body-muted" x="462" y="140">crew_qualifications (zero column alterations).</text>
+    <line class="arr-line" x1="836" y1="79" x2="880" y2="79" marker-end="url(#arrow)"/>
+
+    <!-- Col 3 -->
+    <rect class="card-ddl" x="882" y="0" width="450" height="158"/>
+    <text class="card-title" x="898" y="24">DDL &amp; Trigger Propagation</text>
+    <text class="mono" x="898" y="46">• CPK: (source_aircraft_type_id, target_id)</text>
+    <text class="mono" x="898" y="64">• CHECK: source_id &lt;&gt; target_id</text>
+    <text class="mono" x="898" y="82">• FK: requires_diff_qual_id -&gt; qual_types</text>
+    <text class="body" x="898" y="106">• Update <tspan class="mono">trg_flight_legs_schedule_change_flag</tspan></text>
+    <text class="body" x="908" y="123">&amp; <tspan class="mono">fn_check_assignment_eligibility</tspan> (R04)</text>
+    <text class="body-muted" x="898" y="142">to match direct rating OR valid cross-qual pair.</text>
+    <line class="arr-line" x1="1332" y1="79" x2="1376" y2="79" marker-end="url(#arrow)"/>
+
+    <!-- Col 4 -->
+    <rect class="card-qry" x="1378" y="0" width="422" height="158"/>
+    <text class="card-title" x="1394" y="24">Query &amp; Compliance Impact</text>
+    <text class="body" x="1394" y="48">• <tspan font-weight="700">Q1 Qualified Crew:</tspan> LEFT JOIN cross-qual map</text>
+    <text class="body" x="1404" y="65">+ verify active diff-training endorsement.</text>
+    <text class="body" x="1394" y="89">• <tspan font-weight="700">Q3 30-Day Expiry:</tspan> flag expiring diff-training</text>
+    <text class="body" x="1404" y="106">certificates tied to cross-qualified legs.</text>
+    <text class="body-muted" x="1394" y="140">Avoids false R10 flags on compatible fleet swaps.</text>
+  </g>
+
+  <!-- ==================== LANE 3: CR-3 INTERNATIONAL REST DIFFERENTIALS ==================== -->
+  <g transform="translate(0, 514)">
+    <!-- Col 1 -->
+    <rect class="card-cr" x="40" y="0" width="360" height="158"/>
+    <text class="cr-code" x="56" y="24">CR-3 · DEFENSE PRIORITY (PAGE 10, Q2)</text>
+    <text class="card-title" x="56" y="46">International Crew Rest Differentials</text>
+    <text class="body" x="56" y="70">Keep 12h baseline rest for domestic duties;</text>
+    <text class="body" x="56" y="88">mandate extended 14h–24h rest following</text>
+    <text class="body" x="56" y="106">international sectors or duties exceeding</text>
+    <text class="body" x="56" y="124">10h length / 4+ timezone crossings.</text>
+    <text class="body-muted" x="56" y="145">Rules touched: R02</text>
+    <line class="arr-line-b" x1="400" y1="79" x2="444" y2="79" marker-end="url(#arrow-b)"/>
+
+    <!-- Col 2 -->
+    <rect class="card-tbl" x="446" y="0" width="390" height="158"/>
+    <rect class="badge-new" x="462" y="14" width="68" height="19"/><text class="badge-txt-b" x="496" y="27" text-anchor="middle">NEW 3NF</text>
+    <text class="mono-blue" x="538" y="28">rest_policies</text>
+    <text class="mono" x="462" y="48">(rest_policy_id PK, policy_code UK,</text>
+    <text class="mono" x="462" y="64"> is_international, min/max_duty_hours,</text>
+    <text class="mono" x="462" y="80"> required_rest_hours)</text>
+    <line x1="462" y1="94" x2="820" y2="94" stroke="#CBD5E1" stroke-width="1"/>
+    <rect class="badge-alt" x="462" y="106" width="68" height="19"/><text class="badge-txt-s" x="496" y="119" text-anchor="middle">ALTER</text>
+    <text class="mono" x="538" y="120" font-weight="700">airports</text>
+    <text class="mono" x="462" y="140">+ country_code CHAR(2) NOT NULL DEF 'EG'</text>
+    <line class="arr-line" x1="836" y1="79" x2="880" y2="79" marker-end="url(#arrow)"/>
+
+    <!-- Col 3 -->
+    <rect class="card-ddl" x="882" y="0" width="450" height="158"/>
+    <text class="card-title" x="898" y="24">DDL &amp; Function Propagation</text>
+    <text class="mono" x="898" y="46">• CHECK: country_code ~ '^[A-Z]{2}$'</text>
+    <text class="mono" x="898" y="64">• CHECK: required_rest_hours &gt;= 12.00</text>
+    <text class="mono" x="898" y="82">• CHECK: max_duty_hrs &gt; min_duty_hrs</text>
+    <text class="body" x="898" y="106">• Update <tspan class="mono">fn_check_duty_rest_gap()</tspan> to derive</text>
+    <text class="body" x="908" y="123">international flag (dep.country &lt;&gt; arr.country)</text>
+    <text class="body-muted" x="898" y="142">&amp; prior duty length, then query rest_policies.</text>
+    <line class="arr-line" x1="1332" y1="79" x2="1376" y2="79" marker-end="url(#arrow)"/>
+
+    <!-- Col 4 -->
+    <rect class="card-qry" x="1378" y="0" width="422" height="158"/>
+    <text class="card-title" x="1394" y="24">Query &amp; Compliance Impact</text>
+    <text class="body" x="1394" y="48">• <tspan font-weight="700">Q1 Qualified &amp; Rested Crew:</tspan> replace static</text>
+    <text class="mono" x="1404" y="66">INTERVAL '12 hours'</text>
+    <text class="body" x="1404" y="84">with policy-matched threshold per prior duty.</text>
+    <text class="body" x="1394" y="108">• <tspan font-weight="700">Rest Audit:</tspan> uses existing <tspan class="mono">timezone_name</tspan></text>
+    <text class="body-muted" x="1404" y="126">already pre-built on airports table!</text>
+  </g>
+
+  <!-- ==================== LANE 4: CR-4 ROUTE LANGUAGE MATRIX ==================== -->
+  <g transform="translate(0, 692)">
+    <!-- Col 1 -->
+    <rect class="card-cr" x="40" y="0" width="360" height="158"/>
+    <text class="cr-code" x="56" y="24">CR-4 · INTERVIEW OPEN DECISION (Q11)</text>
+    <text class="card-title" x="56" y="46">Route Cabin Language Matrix</text>
+    <text class="body" x="56" y="70">Promote Saeed's deferred Form B LANG_REQ</text>
+    <text class="body" x="56" y="88">relation to enforce team-wide minimum</text>
+    <text class="body" x="56" y="106">speaker headcount and ICAO proficiency</text>
+    <text class="body" x="56" y="124">levels per international flight leg.</text>
+    <text class="body-muted" x="56" y="145">Rules touched: R04, R05</text>
+    <line class="arr-line-b" x1="400" y1="79" x2="444" y2="79" marker-end="url(#arrow-b)"/>
+
+    <!-- Col 2 -->
+    <rect class="card-tbl" x="446" y="0" width="390" height="158"/>
+    <rect class="badge-new" x="462" y="14" width="68" height="19"/><text class="badge-txt-b" x="496" y="27" text-anchor="middle">NEW 3NF</text>
+    <text class="mono-blue" x="538" y="28">leg_language_requirements</text>
+    <text class="mono" x="462" y="48">(leg_language_requirement_id PK, leg FK,</text>
+    <text class="mono" x="462" y="64"> qualification_type_id FK, min_speakers,</text>
+    <text class="mono" x="462" y="80"> min_proficiency_level)</text>
+    <line x1="462" y1="94" x2="820" y2="94" stroke="#CBD5E1" stroke-width="1"/>
+    <rect class="badge-alt" x="462" y="106" width="84" height="19"/><text class="badge-txt-s" x="504" y="119" text-anchor="middle">PRE-BUILT</text>
+    <text class="body-muted" x="554" y="119">crew_qualifications.proficiency_level</text>
+    <text class="body-muted" x="462" y="140">already exists (SMALLINT 1..6) in 01_schema.sql!</text>
+    <line class="arr-line" x1="836" y1="79" x2="880" y2="79" marker-end="url(#arrow)"/>
+
+    <!-- Col 3 -->
+    <rect class="card-ddl" x="882" y="0" width="450" height="158"/>
+    <text class="card-title" x="898" y="24">DDL &amp; Trigger Propagation</text>
+    <text class="mono" x="898" y="46">• UK: (flight_leg_id, qualification_type_id)</text>
+    <text class="mono" x="898" y="64">• FK: flight_leg_id [ON DEL CASCADE]</text>
+    <text class="mono" x="898" y="82">• CHECK: min_speakers &gt; 0; level 1..6</text>
+    <text class="body" x="898" y="106">• BEFORE trigger confirms referenced</text>
+    <text class="mono" x="908" y="123">qualification_types.qual_category='LANGUAGE'</text>
+    <text class="body-muted" x="898" y="142">Zero alterations required to existing 17 tables.</text>
+    <line class="arr-line" x1="1332" y1="79" x2="1376" y2="79" marker-end="url(#arrow)"/>
+
+    <!-- Col 4 -->
+    <rect class="card-qry" x="1378" y="0" width="422" height="158"/>
+    <text class="card-title" x="1394" y="24">Query &amp; Compliance Impact</text>
+    <text class="body" x="1394" y="48">• <tspan font-weight="700">Q2 Staffing Gap Check:</tspan> add companion CTE</text>
+    <text class="body" x="1404" y="65">counting ACTIVE crew holding language</text>
+    <text class="mono" x="1404" y="83">proficiency_level &gt;= min_proficiency_level</text>
+    <text class="body" x="1404" y="101">against <tspan class="mono">min_speakers</tspan> per leg.</text>
+    <text class="body-muted" x="1394" y="138">Fully backward-compatible with existing seeds.</text>
+  </g>
+
+  <!-- ==================== LANE 5: CR-5 MULTI-DAY PAIRINGS ==================== -->
+  <g transform="translate(0, 870)">
+    <!-- Col 1 -->
+    <rect class="card-cr" x="40" y="0" width="360" height="158"/>
+    <text class="cr-code" x="56" y="24">CR-5 · INTERVIEW OPEN DECISION (Q5–Q6)</text>
+    <text class="card-title" x="56" y="46">Multi-Day Trip / Pairing Home-Base</text>
+    <text class="body" x="56" y="70">Shift home-base origin/return validation</text>
+    <text class="body" x="56" y="88">from single duty_periods to multi-day</text>
+    <text class="body" x="56" y="106">pairings (trips spanning layovers away</text>
+    <text class="body" x="56" y="124">from crew home base).</text>
+    <text class="body-muted" x="56" y="145">Rules touched: R07, R09</text>
+    <line class="arr-line-b" x1="400" y1="79" x2="444" y2="79" marker-end="url(#arrow-b)"/>
+
+    <!-- Col 2 -->
+    <rect class="card-tbl" x="446" y="0" width="390" height="158"/>
+    <rect class="badge-new" x="462" y="14" width="68" height="19"/><text class="badge-txt-b" x="496" y="27" text-anchor="middle">NEW 3NF</text>
+    <text class="mono-blue" x="538" y="28">pairings</text>
+    <text class="mono" x="462" y="48">(pairing_id PK, pairing_code UK,</text>
+    <text class="mono" x="462" y="64"> crew_member_id FK, home_base_id FK,</text>
+    <text class="mono" x="462" y="80"> start_ts, end_ts)</text>
+    <line x1="462" y1="94" x2="820" y2="94" stroke="#CBD5E1" stroke-width="1"/>
+    <rect class="badge-alt" x="462" y="106" width="68" height="19"/><text class="badge-txt-s" x="496" y="119" text-anchor="middle">ALTER</text>
+    <text class="mono" x="538" y="120" font-weight="700">duty_periods</text>
+    <text class="mono" x="462" y="140">+ pairing_id INTEGER NULL FK -&gt; pairings</text>
+    <line class="arr-line" x1="836" y1="79" x2="880" y2="79" marker-end="url(#arrow)"/>
+
+    <!-- Col 3 -->
+    <rect class="card-ddl" x="882" y="0" width="450" height="158"/>
+    <text class="card-title" x="898" y="24">DDL &amp; Trigger Propagation</text>
+    <text class="mono" x="898" y="46">• FK: duty_periods.pairing_id [DEL RESTRICT]</text>
+    <text class="mono" x="898" y="64">• CHECK: pairings.end_ts &gt; start_ts</text>
+    <text class="mono" x="898" y="82">• IDX: duty_periods(pairing_id) WHERE NOT NULL</text>
+    <text class="body" x="898" y="106">• Guard trigger ensures pairing.crew_member_id</text>
+    <text class="body" x="908" y="123">matches duty_periods.crew_member_id.</text>
+    <text class="body-muted" x="898" y="142">Nullable FK keeps single-day duties backward-valid.</text>
+    <line class="arr-line" x1="1332" y1="79" x2="1376" y2="79" marker-end="url(#arrow)"/>
+
+    <!-- Col 4 -->
+    <rect class="card-qry" x="1378" y="0" width="422" height="158"/>
+    <text class="card-title" x="1394" y="24">Query &amp; Compliance Impact</text>
+    <text class="body" x="1394" y="48">• <tspan font-weight="700">R07 Home-Base Query:</tspan> group ordered legs by</text>
+    <text class="mono" x="1404" y="66">COALESCE(dp.pairing_id, dp.duty_period_id)</text>
+    <text class="body" x="1404" y="84">and verify first dep = last arr = base airport.</text>
+    <text class="body" x="1394" y="108">• <tspan font-weight="700">R09 Cross-Base Swaps:</tspan> flags repositioning need</text>
+    <text class="body-muted" x="1404" y="126">when incoming crew home_base_id differs.</text>
+  </g>
+
+  <!-- ==================== FOOTER LIVE DEFENSE PROTOCOL ==================== -->
+  <rect class="footer-box" x="40" y="1050" width="1760" height="84"/>
+  <text class="card-title" x="60" y="1074">Live Oral Defense Rapid Adaptation Protocol (4-Step Checklist)</text>
+  <text class="body" x="60" y="1097"><tspan font-weight="700" fill="#2563EB">Step 1:</tspan> Locate impacted anchor entity in relational_schema.svg   →   <tspan font-weight="700" fill="#2563EB">Step 2:</tspan> Isolate new repeating or policy attributes into a 3NF relation (never denormalize existing tables)</text>
+  <text class="body" x="60" y="1119"><tspan font-weight="700" fill="#2563EB">Step 3:</tspan> Apply additive ALTER / CREATE DDL (seed lookup rows before FK, use DEFAULT/NULL) &amp; update triggers   →   <tspan font-weight="700" fill="#2563EB">Step 4:</tspan> Patch affected compliance SQL queries &amp; re-run deterministic pipeline.</text>
+</svg>

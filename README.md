@@ -39,8 +39,15 @@ legal-to-fly-rostering/
  * Normalization proof: `airline-roster-db/docs/normalization.md` — UNF to 3NF on the Monthly Crew Roster Sheet and the Flight Leg Qualification Matrix.
  * Diagrams (SVG + Mermaid source in `docs/diagrams/src/`): `er_conceptual.svg`, `normalization_transformation.svg`, `weak_entity_resolution.svg`.
 
+🗄️ Logical Schema & Physical DDL (Gate 2 — Shehab Hossam El-Din Helmy Mohamed)
+ * Logical Relational Schema Specification: `airline-roster-db/docs/logical_relational_schema.md` — Formal relational notation, data dictionary, and 21-FK referential integrity matrix across 17 strict-3NF tables (including composite-PK `rank_position_eligibilities`).
+ * Runnable PostgreSQL 15+ DDL Script: `airline-roster-db/sql/01_schema.sql` — Idempotent cascading teardown, 17 tables, 21 FKs (16 `RESTRICT`, 5 `CASCADE`), 15 natural `UNIQUE` constraints, 41 `CHECK` constraints, 1 GiST `EXCLUDE` for non-overlapping duties (`R02`), 8 PL/pgSQL triggers (4 `BEFORE` guard + 4 `AFTER` auto-flagging covering `R05`/`R06`/`R08`/`R09`/`R10`), 2 transactional validation functions, and 19 explicit B-tree indexes (2 partial unique + 17 performance; 20 non-PK/UK indexes including GiST).
+ * Automated DDL Verification Suite: `airline-roster-db/tests/ddl_verification_tests.sql` — Seed-safe rolled-back PostgreSQL test suite (T01–T24) verifying CHECK constraints, GiST overlap blocking, all 8 triggers, both validation functions, chained swaps, and `RESTRICT`/`CASCADE` FK actions.
+ * Physical Architecture & Surprise Change Defense Guide: `airline-roster-db/docs/physical_ddl_and_defense_guide.md` — 4-layer enforcement architecture, index alignment, 5 surprise change request DDL playbooks (`CR-1`–`CR-5`), and engineering problems log handoff.
+ * Diagrams (SVG + Mermaid source in `airline-roster-db/docs/diagrams/src/`): `relational_schema.svg`, `constraint_trigger_architecture.svg`, `schema_change_impact_map.svg`.
+
 🚀 Quick Start
- * Create the Schema: Execute sql/01_schema_ddl.sql in your target RDBMS to initialize all 3NF tables, keys, and integrity constraints.
+ * Create the Schema: Execute `airline-roster-db/sql/01_schema.sql` in PostgreSQL 15+ to initialize all 17 3NF tables, keys, triggers, and integrity constraints (and optionally verify with `airline-roster-db/tests/ddl_verification_tests.sql`).
  * Load Sample Data: Run sql/02_seed_data.sql to populate realistic crew rosters, qualifications, legs, swaps, absences, and boundary test cases.
  * Run Verification Queries: Execute sql/03_queries.sql and compare outputs against outputs/query_results.txt.
 📌 Project Guidelines & Verification Checklist
