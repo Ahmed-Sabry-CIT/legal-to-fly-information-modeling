@@ -1,0 +1,50 @@
+flowchart TD
+    classDef tier fill:#F8FAFC,stroke:#334155,stroke-width:1.5px,color:#0F172A;
+    classDef accent fill:#EFF6FF,stroke:#2563EB,stroke-width:2px,color:#1E3A8A;
+
+    subgraph T0["Tier 0: Independent Lookup & Reference Tables"]
+        A[1. airport<br/>15 rows]:::tier
+        B[2. aircraft_type<br/>15 rows]:::tier
+        C[3. rank<br/>4 rows]:::tier
+        F[7. flight<br/>16 rows]:::tier
+    end
+
+    subgraph T1["Tier 1: Core Personnel & Catalog Definitions"]
+        D[4. crew_member<br/>20 rows]:::accent
+        E[5. qualification_type<br/>15 rows]:::accent
+        G[8. flight_leg<br/>20 rows]:::accent
+    end
+
+    subgraph T2["Tier 2: Time-Bound Qualifications, Staffing Rules & Duty Windows"]
+        H[6. crew_qualification<br/>44 rows]:::tier
+        I[9. leg_position_req<br/>25 rows]:::tier
+        J[10. duty_period<br/>25 rows]:::tier
+        M[12. absence<br/>15 rows]:::tier
+    end
+
+    subgraph T3["Tier 3: Operational Roster & Swap Audit"]
+        K[11. assignment<br/>25 rows]:::accent
+        L[13. crew_swap<br/>15 rows]:::accent
+    end
+
+    A -->|home_base_code| D
+    C -->|rank_code| D
+    B -->|aircraft_type_code| E
+    F -->|flight_id| G
+    A -->|origin/dest_iata| G
+    B -->|aircraft_type_code| G
+
+    D -->|crew_id| H
+    E -->|qual_code| H
+    G -->|leg_id| I
+    C -->|rank_code| I
+    E -->|req_qual_code| I
+    D -->|crew_id| J
+    D -->|crew_id| M
+
+    G -->|leg_id| K
+    D -->|crew_id| K
+    J -->|duty_id| K
+    C -->|rank_code| K
+    K -->|original_assignment_id| L
+    D -->|target_crew_id| L
