@@ -1,0 +1,38 @@
+%% Legal to Fly — Rest-Window & Qualification Expiry Interval Logic Diagram
+%% Author: Youssef Eid Helal (931250648) — SQL Query Engineering & Compliance Validation Lead
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i rest_window_expiry_interval_logic.mmd -o ../rest_window_expiry_interval_logic.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","lineColor":"#334155","primaryTextColor":"#334155","clusterBkg":"#F8FAFC","clusterBorder":"#334155"}}}%%
+flowchart TB
+  accTitle: Rest Window and Qualification Expiry Interval Logic
+  accDescr: Half-open interval arithmetic for 12-hour rest windows, overlap detection, and qualification validity covering full flight legs with a 30-day expiry alert window.
+
+  subgraph REST["1 — Rest Window Logic (R02): gap = next report - prior release (>= 12h = 43200 s)"]
+    direction LR
+    D1["Prior Duty D1<br/>[report_ts, release_ts)"] --> GAP{"gap >= 12h ?"}
+    GAP -->|"12h00m = 43200s PASS"| OK["Rested — eligible in MQ1 / EQ5"]
+    GAP -->|"11h59m = 43140s FAIL"| NO["Insufficient rest — excluded"]
+  end
+
+  subgraph SEED["Seed Evidence — Leg 3 departs 2026-12-13 10:00 UTC (B77W FO slot)"]
+    direction LR
+    E1["Crew 6 (FO)<br/>Duty 2 release 2026-12-12 14:30 UTC<br/>gap = 19.50h >= 12h PASS -> MQ1 row"]
+    E2["Crew 8 (FO)<br/>No prior duty -> unrestricted PASS -> MQ1 row"]
+    E3["Crew 7 (FO)<br/>Duty 8 release 2026-12-13 07:30 UTC<br/>gap = 2.50h < 12h FAIL -> excluded"]
+    E4["Crew 18 & 19 (FA, EQ5)<br/>Leg 6 departs 2026-12-14 09:00 UTC<br/>duty 11 release 07:30 (Dec 13) -> 25.50h PASS"]
+    E5["Crew 17 (FA, EQ5)<br/>Duty 19 release 2026-12-14 00:30 UTC<br/>gap = 8.50h < 12h FAIL -> excluded"]
+  end
+
+  subgraph OVERLAP["2 — Half-Open Interval [start, end) Overlap Detection"]
+    direction LR
+    I1["Duty / leg / absence intervals<br/>tstzrange(start_ts, end_ts, '[)')"] --> I2{"range A && range B ?"}
+    I2 -->|"touching endpoints"| I3["NO overlap: end_A = start_B is legal"]
+    I2 -->|"shared instant"| I4["OVERLAP: blocked by GiST EXCLUDE (duties)<br/>or anti-join in MQ1 / EQ5 (absence, duty)"]
+  end
+
+  subgraph QUAL["3 — Qualification Validity & 30-Day Expiry Window (R04 / MQ3)"]
+    direction LR
+    V1["as_of_date = 2026-12-12<br/>alert window (as_of, as_of + 30] = up to 2027-01-11"] --> V2["expiring: status = ACTIVE AND expiry_date IN window"]
+    V2 --> V3["Full-leg coverage rule:<br/>issue_date <= dep_date_utc AND expiry_date >= arr_date_utc"]
+    V3 --> V4["MQ3 violation predicate:<br/>leg sched_dep UTC date > expiry_date"]
+    V4 --> V5["Crew 2 MED-CL1 exp 2026-12-18 -> Leg 17 on 2026-12-22 (+4d)<br/>Crew 6 TR-B77W exp 2026-12-20 -> Leg 18 on 2026-12-25 (+5d)<br/>Crew 17 SEP-GEN exp 2026-12-28 -> Leg 19 on 2026-12-29 (+1d)"]
+  end

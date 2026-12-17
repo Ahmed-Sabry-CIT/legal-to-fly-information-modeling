@@ -1,0 +1,35 @@
+%% Legal to Fly — Query Join & Relational Algebra Execution Flow (MQ1, MQ2, MQ3)
+%% Author: Youssef Eid Helal (931250648) — SQL Query Engineering & Compliance Validation Lead
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i query_join_relational_algebra_flow.mmd -o ../query_join_relational_algebra_flow.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","lineColor":"#334155","primaryTextColor":"#334155","clusterBkg":"#F8FAFC","clusterBorder":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+flowchart TB
+  accTitle: Query Join and Relational Algebra Execution Flow for the Three Mandatory Queries
+  accDescr: Step-by-step relational algebra pipelines for MQ1 qualified rested crew, MQ2 understaffed legs, and MQ3 30-day qualification expiry alerts, mapping each SQL join and anti-join to its business rule.
+
+  subgraph MQ1["MQ1 — Qualified & Rested Replacement Candidates (Leg 3, B77W, >= 12h Rest) — 3 rows"]
+    direction TB
+    Q1P["params: leg_id = 3, aircraft_code = B77W, min_rest_hours = 12.0"] --> Q1L["leg = flight_legs JOIN flights JOIN aircraft_types JOIN airports(dep,arr)<br/>dep_date_utc / arr_date_utc"]
+    Q1L --> Q1O["open_slots = required_positions JOIN crew_positions<br/>LEFT JOIN leg_assignments (ACTIVE) GROUP BY leg, position<br/>HAVING min_count - COUNT(ACTIVE) > 0"]
+    Q1O --> Q1R["Rank & Position Eligibility (R05)<br/>open_slots JOIN rank_position_eligibilities JOIN crew_members (is_active = TRUE)<br/>JOIN ranks JOIN bases"]
+    Q1R --> Q1C["R04 Credentials — LATERAL latest ACTIVE record<br/>TYPE_RATING for aircraft B77W covering leg (if position requires)<br/>MEDICAL covering leg"]
+    Q1C --> Q1X["Anti-joins & Selection<br/>NOT EXISTS absence overlap (R08)<br/>NOT EXISTS duty overlap<br/>NOT EXISTS ACTIVE assignment on leg (R05)"]
+    Q1X --> Q1D["R02 Rest Filter<br/>last_release = MAX(release_ts) WHERE release_ts <= sched_dep_ts<br/>last_release IS NULL OR sched_dep - last_release >= 12h"]
+    Q1D --> Q1Out["Projection: leg, open_position, rank, crew, home_base,<br/>last_duty_release_utc, rest_hours, rating_expiry, medical_expiry<br/>Result: crew 15 (FA), crew 6 (FO), crew 8 (FO)"]
+  end
+
+  subgraph MQ2["MQ2 — Flight Legs with Missing Required Positions — 15 rows"]
+    direction TB
+    Q2S["flight_legs JOIN flights JOIN airports(dep,arr)<br/>WHERE leg_status IN (DRAFT, PUBLISHED, DEPARTED, DELAYED)"] --> Q2R["JOIN required_positions JOIN crew_positions<br/>LEFT JOIN leg_assignments (all statuses) LEFT JOIN duty_periods / crew_members"]
+    Q2R --> Q2G["GROUP BY leg, position<br/>filled_active = COUNT(la) FILTER (WHERE status = ACTIVE)<br/>missing_count = min_count - filled_active"]
+    Q2G --> Q2H["HAVING missing_count > 0<br/>FLAGGED / SUPERSEDED / CANCELLED placements do NOT fill a seat"]
+    Q2H --> Q2Out["Projection: leg, flight_no, route, sched_dep_utc, leg_status,<br/>position_code, min_count, filled_active, missing_count, active_assigned_crew<br/>Result: 15 understaffed (leg, position) rows across 8 legs; 17 open slots in total (L3, L4, L6, L9, L13, L16, L19, L20)"]
+  end
+
+  subgraph MQ3["MQ3 — 30-Day Qualification Expiry Alert with Assignments Past Expiry — 3 rows"]
+    direction TB
+    Q3P["params: as_of_date = 2026-12-12, alert_days = 30"] --> Q3E["expiring = crew_qualifications (status = ACTIVE)<br/>JOIN qualification_types<br/>WHERE expiry_date > as_of AND expiry_date <= as_of + 30"]
+    Q3P --> Q3A["assigned_after = leg_assignments (ACTIVE, FLAGGED, COMPLETED)<br/>JOIN duty_periods JOIN required_positions JOIN crew_positions<br/>JOIN flight_legs (leg_status != CANCELLED) JOIN flights JOIN airports"]
+    Q3E --> Q3J["Theta join: same crew_member_id<br/>AND leg sched_dep UTC date > qualification expiry_date"]
+    Q3A --> Q3J
+    Q3J --> Q3Out["JOIN crew_members JOIN ranks<br/>Projection: crew, qual_code, expiry_date, days_until_expiry,<br/>assigned leg, sched_dep_utc, days_past_expiry, position, assignment_status<br/>Result: crew 2 MED-CL1, crew 6 TR-B77W, crew 17 SEP-GEN"]
+  end
