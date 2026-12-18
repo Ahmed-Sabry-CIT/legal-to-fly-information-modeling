@@ -1,0 +1,86 @@
+%% Legal to Fly — UML Sequence Diagram: Roster Change & Rule Validation Workflow
+%% Author: Youssef Eid Helal (931250648) — SQL Query Engineering & Compliance Validation Lead
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i roster_change_rule_validation_sequence.mmd -o ../roster_change_rule_validation_sequence.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","actorBkg":"#F8FAFC","actorBorder":"#334155","lineColor":"#334155","signalColor":"#334155","signalTextColor":"#334155","labelBoxBkgColor":"#FFFFFF","labelBoxBorderColor":"#2563EB","noteBkgColor":"#F8FAFC","noteBorderColor":"#334155","sequenceNumberColor":"#FFFFFF"}}}%%
+sequenceDiagram
+  accTitle: Roster Change and Rule Validation Workflow
+  accDescr: UML sequence diagram showing how leg assignments, roster swaps, sick-call absences, and schedule or credential changes pass through BEFORE guard triggers, transactional validators, AFTER auto-flagging triggers, and compliance queries.
+
+  autonumber
+  actor PL as Operations Planner
+  participant API as Roster API / Transaction
+  participant DB as PostgreSQL Tables
+  participant BT as BEFORE Guard Triggers
+  participant FN as Validation Functions (Layer 3)
+  participant AT as AFTER Auto-Flag Triggers
+  participant Q as 03_queries.sql (Layer 4)
+
+  rect rgb(248,250,252)
+  Note over PL,Q: Flow 1 — Pre-publication leg assignment (R02, R04, R05, R06, R08)
+  PL->>API: Request placement: crew C on required position RP (leg L)
+  API->>FN: fn_check_assignment_eligibility(duty_id, required_position_id)
+  FN-->>API: R01 active crew | R05 rank | R06 duty window | R04 rating & medical | R08 absence
+  alt Any check = FALSE
+    API-->>PL: Reject with diagnostic rule code (no INSERT)
+  else All checks = TRUE
+    API->>DB: BEGIN; INSERT INTO leg_assignments (duty, RP, version=1, ACTIVE)
+    DB->>BT: trg_leg_assignments_unique_active_crew_leg (R05)
+    DB->>BT: trg_leg_assignments_duty_window (R06)
+    alt Duplicate ACTIVE crew/leg or leg outside duty window
+      BT-->>API: RAISE SQLSTATE 23505 / 23514 -> ROLLBACK
+      API-->>PL: Reject placement
+    else Guards pass
+      BT-->>DB: Row accepted
+      API->>FN: fn_check_duty_rest_gap(crew, duty, 12.0) (R02 both sides)
+      FN-->>API: gap_hours & is_compliant (BEFORE / AFTER)
+      API->>DB: COMMIT
+      API-->>PL: Placement confirmed
+    end
+  end
+  end
+
+  rect rgb(248,250,252)
+  Note over PL,Q: Flow 2 — Chained roster swap approval (R09)
+  PL->>API: Submit swap SW-2026-001 (outgoing assignment v1 -> replacement v2, SAME required_position)
+  API->>DB: INSERT roster_swaps (PENDING) + swap_items (outgoing, replacement)
+  PL->>API: Approve swap
+  API->>DB: BEGIN; UPDATE leg_assignments SET status = SUPERSEDED WHERE id = outgoing
+  API->>DB: INSERT replacement leg_assignments (v2, ACTIVE)
+  API->>DB: UPDATE roster_swaps SET status = APPROVED
+  DB->>BT: trg_roster_swaps_approval_check: >= 1 item, replacement NOT NULL, max 1 APPROVED outgoing
+  DB->>BT: trg_swap_items_integrity: same leg/position, no duplicate approved outgoing
+  alt Guard rejects
+    BT-->>API: RAISE 23514 / 23505 -> ROLLBACK (superseded versions preserved)
+    API-->>PL: Swap approval blocked
+  else Guard passes
+    API->>DB: COMMIT (v1, v2 SUPERSEDED; v3 ACTIVE after chained SW-2026-002)
+    API-->>PL: Swap approved; audit lineage retained
+  end
+  end
+
+  rect rgb(248,250,252)
+  Note over PL,Q: Flow 3 — Sick-call absence and replacement search (R08, R02, R04, R05)
+  PL->>API: Report sick call ABS-2026-001 for crew 15 (2026-12-14 00:00 to 2026-12-15 23:59)
+  API->>DB: BEGIN; INSERT INTO absences (SICK, interval)
+  DB->>AT: trg_absences_flag_future_assignments
+  AT->>DB: UPDATE leg_assignments SET status = FLAGGED<br/>for overlapping future ACTIVE placements (leg 6, assignment 27)
+  Note over AT,DB: COMPLETED work is untouched; absence is saved
+  API->>DB: COMMIT
+  PL->>Q: Run EQ5 (replacement candidates) and EQ9 (exception queue)
+  Q->>DB: Credentials + eligibility + rest >= 12h + anti-joins (absence, duty, active leg)
+  DB-->>Q: Candidates: crew 18 & crew 19 (crew 17 blocked: 8.5h rest < 12h)
+  Q-->>PL: Eligible FA replacement list + flagged exception evidence
+  end
+
+  rect rgb(248,250,252)
+  Note over PL,Q: Flow 4 — Schedule / credential disruption and compliance reporting (R10, R02, R04)
+  PL->>API: Update leg aircraft type or retime, or revoke/shorten a qualification
+  API->>DB: UPDATE flight_legs / crew_qualifications / duty_periods
+  DB->>AT: trg_flight_legs_schedule_change_flag / trg_crew_qualifications_change_flag / trg_duty_periods_window_change_flag
+  AT->>DB: Flag exposed ACTIVE placements as FLAGGED (unless another ACTIVE credential covers leg)
+  API->>DB: COMMIT (operational fact saved, exceptions recorded)
+  PL->>Q: Run MQ1, MQ2, MQ3, EQ4-EQ9 compliance suite
+  Q->>DB: Read-only SELECTs (anchor as_of_date = 2026-12-12)
+  DB-->>Q: MQ1 3 | MQ2 15 | MQ3 3 | EQ4 2 | EQ5 2 | EQ6 6 | EQ7 63 | EQ8 9 | EQ9 1
+  Q-->>PL: Action queues: vacancies, expiring credentials, rest exclusions, violations
+  end

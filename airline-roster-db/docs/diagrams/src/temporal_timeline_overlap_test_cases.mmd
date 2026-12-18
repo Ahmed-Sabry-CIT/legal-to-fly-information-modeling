@@ -1,0 +1,37 @@
+%% Legal to Fly — Temporal Timeline & Overlap Test Case Diagram (Day 8 edge-case seeding)
+%% Author: Youssef Eid Helal (931250648) — SQL Query Engineering & Compliance Validation Lead
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i temporal_timeline_overlap_test_cases.mmd -o ../temporal_timeline_overlap_test_cases.svg -b white
+%% Companion vector deliverable: ../temporal_timeline_overlap_test_cases.svg
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","lineColor":"#334155","primaryTextColor":"#334155","clusterBkg":"#F8FAFC","clusterBorder":"#334155"}}}%%
+flowchart TB
+  accTitle: Temporal Timeline and Overlap Test Case Diagram
+  accDescr: Rest-gap boundary cases against the 12-hour minimum with seed evidence, half-open interval overlap test cases (touching endpoints legal, shared instant blocked, absence-leg overlap auto-flag), and credential expiry windows inside the 30-day alert window from as_of_date 2026-12-12.
+
+  subgraph REST["1 — Rest-Gap Boundary Test Cases (R02): gap = next leg departure - prior duty release (>= 12h = 43,200 s)"]
+    direction TB
+    R6["Crew 6 (FO, MQ1 Leg 3)<br/>Duty 2 releases 2026-12-12 14:30 UTC<br/>Gap 19.50h >= 12h PASS -> included in MQ1"]
+    R7["Crew 7 (FO, MQ1 Leg 3)<br/>Duty 8 releases 2026-12-13 07:30 UTC<br/>Gap 2.50h < 12h FAIL -> excluded from MQ1"]
+    R18["Crews 18 & 19 (FA, EQ5 Leg 6)<br/>Duty 11 releases 2026-12-13 07:30 UTC<br/>Gap 25.50h >= 12h PASS -> ELIGIBLE in EQ5"]
+    R17["Crew 17 (FA, EQ5 Leg 6)<br/>Duty 19 releases 2026-12-14 00:30 UTC<br/>Gap 8.50h < 12h FAIL -> excluded from EQ5"]
+    RULE["Boundary: 12h00m (43,200 s) PASSES; 11h59m (43,140 s) FAILS"]
+    R6 --> RULE
+    R7 --> RULE
+    R18 --> RULE
+    R17 --> RULE
+  end
+
+  subgraph OVL["2 — Half-Open Interval [start, end) Overlap Test Cases (R06 / R08)"]
+    direction TB
+    T1["TC-1 Touching endpoints<br/>Duty A [06:00, 14:30) vs Duty B [14:30, 22:00)<br/>end_A = start_B -> NO overlap (legal)"]
+    T2["TC-2 Shared instant<br/>Duty A [06:00, 14:30) vs Duty B [14:00, 22:00)<br/>30 min overlap -> blocked by GiST EXCLUDE (23P01)"]
+    T3["TC-3 Absence overlaps leg<br/>ABS-2026-001 [Dec 14 00:00, Dec 15 23:59) vs Leg 6 [Dec 14 09:00, 14:00)<br/>OVERLAP -> assignment 27 FLAGGED (R08 trigger)"]
+    T4["TC-4 Absence vs earlier leg<br/>Leg 3 [Dec 13 10:00, 18:00) vs ABS-2026-001 (starts Dec 14 00:00)<br/>NO overlap -> Crew 15 eligible in MQ1"]
+  end
+
+  subgraph QUAL["3 — Qualification Expiry Windows (R04 / MQ3): alert window (as_of_date, as_of_date + 30] = (2026-12-12, 2027-01-11]"]
+    direction TB
+    Q1["Crew 2 MED-CL1 expires 2026-12-18 -> Leg 17 departs 2026-12-22 (+4d)"]
+    Q2["Crew 6 TR-B77W expires 2026-12-20 -> Leg 18 departs 2026-12-25 (+5d)"]
+    Q3["Crew 17 SEP-GEN expires 2026-12-28 -> Leg 19 departs 2026-12-29 (+1d)"]
+    QN["Out of alert set: credentials expired before as_of_date or REVOKED (audit only)"]
+  end

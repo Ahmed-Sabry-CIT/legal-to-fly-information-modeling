@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1350" viewBox="0 0 1900 1350" role="img" aria-labelledby="t d">
+<title id="t">Query Join and Relational Algebra Execution Flow — MQ1, MQ2, MQ3</title>
+<desc id="d">Join, anti-join, aggregation, and projection pipelines for the three mandatory compliance SQL queries.</desc>
+<defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803D"/>
+    </marker>
+  </defs>
+<rect x="0" y="0" width="1900" height="1350" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1900" height="74" rx="0" fill="#334155" stroke="#334155" stroke-width="0"/><text x="30" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="start">Query Join &amp; Relational Algebra Execution Flow — Mandatory Compliance Queries (MQ1, MQ2, MQ3)</text><text x="30" y="56" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="normal" fill="#CBD5E1" text-anchor="start">HOW EACH SQL STATEMENT TRANSFORMS RELATION INPUTS INTO A COMPLIANCE RESULT  •  sql/03_queries.sql  •  PostgreSQL 17  •  anchor: 2026-12-12 UTC</text>
+<rect x="34" y="96" width="1832" height="374" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.5"/>
+<rect x="34" y="96" width="1832" height="40" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.5"/>
+<line x1="34" y1="136" x2="1866" y2="136" stroke="#334155" stroke-width="1.5"/>
+<text x="50" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#334155" text-anchor="start">MQ1 — Qualified &amp; Rested Replacement Candidates (aircraft A = B77W, Leg L = 3 LHR -&gt; JFK, &gt;= 12h rest)  •  3 rows</text>
+<text x="50" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#64748B" text-anchor="start">Relational algebra:  pi ( sigma[rest &gt;= 12h] ( open_slots JOIN RPE JOIN active_crew JOIN valid_rating JOIN valid_medical LEFT-JOIN last_duty ANTI-JOIN absences ANTI-JOIN duties ANTI-JOIN active_leg_assignments ) )</text>
+<rect x="54.0" y="182" width="428.5" height="98" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+<circle cx="70.0" cy="199" r="11" fill="#334155"/>
+<text x="70.0" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="88.0" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#334155" text-anchor="start">sigma  Selection (CTE)</text>
+<text x="68.0" y="223.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">params</text>
+<text x="68.0" y="238.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">target_leg_id = 3</text>
+<text x="68.0" y="254.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">aircraft_code = &#x27;B77W&#x27;</text>
+<text x="68.0" y="269.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">min_rest_hours = 12.0</text>
+<rect x="508.5" y="182" width="428.5" height="98" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="524.5" cy="199" r="11" fill="#2563EB"/>
+<text x="524.5" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="542.5" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#2563EB" text-anchor="start">JOIN  Join</text>
+<text x="522.5" y="223.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">leg</text>
+<text x="522.5" y="238.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">flight_legs JOIN flights JOIN aircraft_types</text>
+<text x="522.5" y="254.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">JOIN airports (dep_airport, arr_airport)</text>
+<text x="522.5" y="269.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">derive dep_date_utc / arr_date_utc</text>
+<rect x="963.0" y="182" width="428.5" height="98" rx="8" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.8"/>
+<circle cx="979.0" cy="199" r="11" fill="#6D28D9"/>
+<text x="979.0" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="997.0" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#6D28D9" text-anchor="start">JOIN / LEFT JOIN + Aggregate</text>
+<text x="977.0" y="223.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">open_slots</text>
+<text x="977.0" y="238.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">required_positions JOIN crew_positions</text>
+<text x="977.0" y="254.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">LEFT JOIN leg_assignments (all rows)</text>
+<text x="977.0" y="269.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">GROUP BY leg, position HAVING min_count - COUNT(ACTIVE) &gt; 0</text>
+<rect x="1417.5" y="182" width="428.5" height="98" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="1433.5" cy="199" r="11" fill="#2563EB"/>
+<text x="1433.5" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="1451.5" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#2563EB" text-anchor="start">JOIN  Semijoin (R05)</text>
+<text x="1431.5" y="223.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Rank &amp; Position Eligibility</text>
+<text x="1431.5" y="238.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">open_slots JOIN rank_position_eligibilities</text>
+<text x="1431.5" y="254.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">JOIN crew_members (is_active = TRUE)</text>
+<text x="1431.5" y="269.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">JOIN ranks JOIN bases (home_base)</text>
+<rect x="54.0" y="320" width="428.5" height="98" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="70.0" cy="337" r="11" fill="#2563EB"/>
+<text x="70.0" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="88.0" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#2563EB" text-anchor="start">LATERAL sigma  Valid Credentials (R04)</text>
+<text x="68.0" y="361.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Credentials covering full leg</text>
+<text x="68.0" y="376.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">TYPE_RATING: aircraft = B77W, ACTIVE,</text>
+<text x="68.0" y="392.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">issue_date &lt;= dep_date AND expiry_date &gt;= arr_date</text>
+<text x="68.0" y="407.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">MEDICAL: ACTIVE, covers full leg</text>
+<rect x="508.5" y="320" width="428.5" height="98" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.8"/>
+<circle cx="524.5" cy="337" r="11" fill="#B45309"/>
+<text x="524.5" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="542.5" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#B45309" text-anchor="start">ANTI-JOIN  Exclusions</text>
+<text x="522.5" y="361.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Exclusion anti-joins</text>
+<text x="522.5" y="376.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">NOT EXISTS absence overlap [start,end) (R08)</text>
+<text x="522.5" y="392.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">NOT EXISTS duty overlap [start,end)</text>
+<text x="522.5" y="407.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">NOT EXISTS ACTIVE assignment on leg (R05)</text>
+<rect x="963.0" y="320" width="428.5" height="98" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="979.0" cy="337" r="11" fill="#2563EB"/>
+<text x="979.0" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="997.0" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#2563EB" text-anchor="start">sigma  Rest Filter (R02)</text>
+<text x="977.0" y="361.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Rest window filter</text>
+<text x="977.0" y="376.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">last_release = MAX(release_ts) WHERE release_ts &lt;= sched_dep</text>
+<text x="977.0" y="392.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">last_release IS NULL  OR</text>
+<text x="977.0" y="407.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">sched_dep_ts - last_release &gt;= 12 hours</text>
+<rect x="1417.5" y="320" width="428.5" height="98" rx="8" fill="#EFFBF2" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="1433.5" cy="337" r="11" fill="#15803D"/>
+<text x="1433.5" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">8</text>
+<text x="1451.5" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#15803D" text-anchor="start">pi  Projection</text>
+<text x="1431.5" y="361.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Result — eligible candidates</text>
+<text x="1431.5" y="376.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">FA: crew 15 (rest 19.50h, rating n/a)</text>
+<text x="1431.5" y="392.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">FO: crew 6 (rest 19.50h), crew 8 (no prior duty)</text>
+<text x="1431.5" y="407.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Excluded: crew 7 (2.50h), 4 (assigned), 9 (A320 only)</text>
+<line x1="482.5" y1="231.0" x2="506.5" y2="231.0" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="937.0" y1="231.0" x2="961.0" y2="231.0" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="1391.5" y1="231.0" x2="1415.5" y2="231.0" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 1631.75 280 L 1631.75 300.0 L 268.25 300.0 L 268.25 318" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="482.5" y1="369.0" x2="506.5" y2="369.0" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="937.0" y1="369.0" x2="961.0" y2="369.0" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="1391.5" y1="369.0" x2="1415.5" y2="369.0" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="34" y="486" width="1832" height="374" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.5"/>
+<rect x="34" y="486" width="1832" height="40" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.5"/>
+<line x1="34" y1="526" x2="1866" y2="526" stroke="#334155" stroke-width="1.5"/>
+<text x="50" y="512" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#334155" text-anchor="start">MQ2 — Flight Legs with Missing Required Positions  •  15 rows across 8 legs</text>
+<text x="50" y="554" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#64748B" text-anchor="start">Relational algebra:  pi[leg, position, min_count - filled_active] ( sigma[missing &gt; 0] ( GROUP-BY[leg, position; COUNT(ACTIVE)] ( flight_legs JOIN required_positions LEFT-JOIN leg_assignments ) ) )</text>
+<rect x="54.0" y="572" width="580.0" height="98" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+<circle cx="70.0" cy="589" r="11" fill="#334155"/>
+<text x="70.0" y="593" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="88.0" y="593" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#334155" text-anchor="start">sigma  Selection</text>
+<text x="68.0" y="613.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">scope</text>
+<text x="68.0" y="628.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">flight_legs JOIN flights JOIN airports (dep, arr)</text>
+<text x="68.0" y="644.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">WHERE leg_status IN</text>
+<text x="68.0" y="659.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">(&#x27;DRAFT&#x27;,&#x27;PUBLISHED&#x27;,&#x27;DEPARTED&#x27;,&#x27;DELAYED&#x27;)</text>
+<rect x="660.0" y="572" width="580.0" height="98" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="676.0" cy="589" r="11" fill="#2563EB"/>
+<text x="676.0" y="593" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="694.0" y="593" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#2563EB" text-anchor="start">JOIN  Joins</text>
+<text x="674.0" y="613.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">required_positions &amp; placements</text>
+<text x="674.0" y="628.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">JOIN required_positions JOIN crew_positions</text>
+<text x="674.0" y="644.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">LEFT JOIN leg_assignments (ALL statuses)</text>
+<text x="674.0" y="659.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">LEFT JOIN duty_periods LEFT JOIN crew_members</text>
+<rect x="1266.0" y="572" width="580.0" height="98" rx="8" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.8"/>
+<circle cx="1282.0" cy="589" r="11" fill="#6D28D9"/>
+<text x="1282.0" y="593" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="1300.0" y="593" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#6D28D9" text-anchor="start">GROUP BY + COUNT Filter</text>
+<text x="1280.0" y="613.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">filled_active vs min_count</text>
+<text x="1280.0" y="628.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">filled = COUNT(la) FILTER (WHERE status=&#x27;ACTIVE&#x27;)</text>
+<text x="1280.0" y="644.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">missing_count = min_count - filled_active</text>
+<text x="1280.0" y="659.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">FLAGGED / SUPERSEDED / CANCELLED do NOT fill seats</text>
+<rect x="54.0" y="710" width="580.0" height="98" rx="8" fill="#EFFBF2" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="70.0" cy="727" r="11" fill="#15803D"/>
+<text x="70.0" y="731" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="88.0" y="731" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#15803D" text-anchor="start">pi sigma  HAVING + Projection</text>
+<text x="68.0" y="751.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Action queue (15 rows)</text>
+<text x="68.0" y="766.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">L3 FO,FA | L4 FA | L6 FA (sick-flag) | L9 FO,FA</text>
+<text x="68.0" y="782.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">L13 FA x2 | L16 CPT,FO,FA x2 | L19 FA | L20 x4</text>
+<text x="68.0" y="797.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">ordered by sched_dep_utc, leg, position</text>
+<line x1="634.0" y1="621.0" x2="658.0" y2="621.0" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="1240.0" y1="621.0" x2="1264.0" y2="621.0" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 1556.0 670 L 1556.0 690.0 L 344.0 690.0 L 344.0 708" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="34" y="876" width="1832" height="374" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.5"/>
+<rect x="34" y="876" width="1832" height="40" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.5"/>
+<line x1="34" y1="916" x2="1866" y2="916" stroke="#334155" stroke-width="1.5"/>
+<text x="50" y="902" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#334155" text-anchor="start">MQ3 — Qualifications Expiring Within 30 Days With Assignment After Expiry  •  3 rows (anchor as_of_date = 2026-12-12)</text>
+<text x="50" y="944" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#64748B" text-anchor="start">Relational algebra:  pi[crew, qual, expiry, leg] ( expiring JOIN[crew equal AND leg_dep_date &gt; expiry_date] assigned_after JOIN crew JOIN rank ),  window = (as_of_date, as_of_date + 30]</text>
+<rect x="54.0" y="962" width="580.0" height="98" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+<circle cx="70.0" cy="979" r="11" fill="#334155"/>
+<text x="70.0" y="983" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="88.0" y="983" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#334155" text-anchor="start">sigma JOIN  Expiring Window</text>
+<text x="68.0" y="1003.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">expiring</text>
+<text x="68.0" y="1018.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">crew_qualifications (status=&#x27;ACTIVE&#x27;) JOIN qualification_types</text>
+<text x="68.0" y="1034.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">WHERE expiry_date &gt; 2026-12-12</text>
+<text x="68.0" y="1049.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">AND expiry_date &lt;= 2027-01-11 (+30d)</text>
+<rect x="660.0" y="962" width="580.0" height="98" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="676.0" cy="979" r="11" fill="#2563EB"/>
+<text x="676.0" y="983" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="694.0" y="983" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#2563EB" text-anchor="start">sigma JOIN  Live Assignments</text>
+<text x="674.0" y="1003.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">assigned_after</text>
+<text x="674.0" y="1018.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">leg_assignments (ACTIVE, FLAGGED, COMPLETED)</text>
+<text x="674.0" y="1034.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">JOIN duty_periods JOIN required_positions JOIN crew_positions</text>
+<text x="674.0" y="1049.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">JOIN flight_legs (leg_status &lt;&gt; &#x27;CANCELLED&#x27;) JOIN flights JOIN airports</text>
+<rect x="1266.0" y="962" width="580.0" height="98" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="1282.0" cy="979" r="11" fill="#2563EB"/>
+<text x="1282.0" y="983" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="1300.0" y="983" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#2563EB" text-anchor="start">THETA JOIN  Violation Match</text>
+<text x="1280.0" y="1003.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Theta join</text>
+<text x="1280.0" y="1018.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">same crew_member_id AND</text>
+<text x="1280.0" y="1034.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">(sched_dep_ts AT TIME ZONE &#x27;UTC&#x27;)::DATE &gt; expiry_date</text>
+<text x="1280.0" y="1049.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">day-level UTC cutoff (full-leg convention)</text>
+<rect x="54.0" y="1100" width="580.0" height="98" rx="8" fill="#EFFBF2" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="70.0" cy="1117" r="11" fill="#15803D"/>
+<text x="70.0" y="1121" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="88.0" y="1121" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#15803D" text-anchor="start">pi  Projection</text>
+<text x="68.0" y="1141.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Alert rows (3)</text>
+<text x="68.0" y="1156.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Crew 2 MED-CL1 exp 12-18 -&gt; Leg 17 on 12-22 (+4d)</text>
+<text x="68.0" y="1172.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Crew 6 TR-B77W exp 12-20 -&gt; Leg 18 on 12-25 (+5d)</text>
+<text x="68.0" y="1187.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Crew 17 SEP-GEN exp 12-28 -&gt; Leg 19 on 12-29 (+1d)</text>
+<line x1="634.0" y1="1011.0" x2="658.0" y2="1011.0" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="1240.0" y1="1011.0" x2="1264.0" y2="1011.0" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 1556.0 1060 L 1556.0 1080.0 L 344.0 1080.0 L 344.0 1098" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="24" y1="1314" x2="1876" y2="1314" stroke="#CBD5E1" stroke-width="1"/><text x="24" y="1334" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748B" text-anchor="start">Legal to Fly — Airline Crew Rostering DB  |  Prepared by Youssef Eid Helal (ID: 931250648) — SQL Query Engineering &amp; Compliance Validation Lead  |  Day 9 (11 Dec 2026)</text>
+</svg>

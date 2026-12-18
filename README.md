@@ -17,22 +17,30 @@ The relational implementation and test dataset are designed to answer core opera
  * Qualified & Rested Replacement Candidates: Identify crew members qualified for a given aircraft type A who have at least 12 hours of rest prior to flight leg L.
  * Understaffed Flight Legs: Detect scheduled flight legs with missing or unfilled required crew positions.
  * Expiring Qualifications Alert: Flag crew members whose required qualifications expire within 30 days and who hold active roster assignments beyond that expiry date.
- * Extended Operational Queries (8+ Total): Additional queries covering duty-hour accumulation per duty period, swap audit trails, absence impact analysis, and home-base turnaround compliance.
+ * Extended Operational Queries (8+ Total): Monthly cumulative duty-hour violations, sick-call replacement candidates, chained swap audit history, home-base departure/return compliance, crew utilization by rank, and the flagged-assignment exception queue (`EQ4`–`EQ9`).
 📦 Project Deliverables & Repository Structure
 This repository organizes all four required project deliverables:
-legal-to-fly-rostering/
-├── docs/
-│   ├── solution_document.md      # Problem analysis, 10+ client interview Q&As, assumptions, entity/relationship definitions, design trade-offs
-│   ├── er_diagram.png            # Conceptual E-R diagram & 3NF relational schema notation
-│   ├── normalization.md          # Step-by-step normalization (UNF → 1NF → 2NF → 3NF) from raw operational forms
-│   └── problems_faced.md         # Log of 5+ modeling/implementation problems, root causes, fixes, and lessons learned
-├── sql/
-│   ├── 01_schema_ddl.sql         # Clean 3NF DDL script with primary keys, foreign keys, CHECK constraints, and triggers
-│   ├── 02_seed_data.sql          # Sample test data (15+ rows per main table, including edge & violation cases)
-│   └── 03_queries.sql            # 8+ verification and compliance queries
-├── outputs/
-│   └── query_results.txt         # Logged execution results proving query correctness on test data
-└── README.md
+legal-to-fly-information-modeling/
+├── README.md
+├── LICENSE
+└── airline-roster-db/
+    ├── docs/
+    │   ├── requirements_analysis.md          # Business problem, 10+ client interview questions, assumptions, rules
+    │   ├── conceptual_er_model.md            # Conceptual entities, keys, cardinalities, rule mapping
+    │   ├── normalization.md                  # UNF → 1NF → 2NF → 3NF proofs on two raw operational forms
+    │   ├── logical_relational_schema.md      # Relational notation, data dictionary, FK matrix
+    │   ├── physical_ddl_and_defense_guide.md # Enforcement architecture, index alignment, CR-1–CR-5 playbooks
+    │   ├── sql_queries_and_validation.md     # Query catalogue, relational algebra, results, validation evidence
+    │   └── diagrams/                         # SVG/PNG diagrams + Mermaid sources in diagrams/src/
+    ├── sql/
+    │   ├── 01_schema.sql                     # 3NF DDL: 17 tables, constraints, GiST exclusion, triggers
+    │   ├── 02_seed_data.sql                  # Seed data with engineered edge and violation cases
+    │   └── 03_queries.sql                    # 3 mandatory + 6 extended compliance queries (9 total)
+    ├── outputs/
+    │   └── query_results.txt                 # Logged execution results of all 9 queries
+    └── tests/
+        ├── ddl_verification_tests.sql        # Rolled-back DDL/trigger verification suite (T01–T24)
+        └── edge_case_tests.sql               # Edge-case test script
 
 🧩 Conceptual Model & Normalization
  * Conceptual E-R model: `airline-roster-db/docs/conceptual_er_model.md` — 16 entities, keys, cardinalities, weak and associative entities, rule mapping.
@@ -46,10 +54,24 @@ legal-to-fly-rostering/
  * Physical Architecture & Surprise Change Defense Guide: `airline-roster-db/docs/physical_ddl_and_defense_guide.md` — 4-layer enforcement architecture, index alignment, 5 surprise change request DDL playbooks (`CR-1`–`CR-5`), and engineering problems log handoff.
  * Diagrams (SVG + Mermaid source in `airline-roster-db/docs/diagrams/src/`): `relational_schema.svg`, `constraint_trigger_architecture.svg`, `schema_change_impact_map.svg`.
 
+🔎 SQL Queries & Compliance Validation (Gate 3 — Youssef Eid Helal)
+ * Query Suite: `airline-roster-db/sql/03_queries.sql` — 3 mandatory compliance queries (`MQ1` qualified & rested candidates for aircraft A before leg L, `MQ2` understaffed legs, `MQ3` 30-day qualification expiry alerts with assignments past expiry) plus 6 extended analytical queries (`EQ4` monthly duty-hour violations, `EQ5` sick-call replacement candidates, `EQ6` chained swap audit history, `EQ7` home-base compliance, `EQ8` crew utilization by rank, `EQ9` flagged assignment exception queue).
+ * Logged Results: `airline-roster-db/outputs/query_results.txt` — full formatted execution output of all 9 queries on PostgreSQL 17.7 against the 17-table schema and seed dataset (anchor `as_of_date = 2026-12-12`).
+ * Query & Validation Guide: `airline-roster-db/docs/sql_queries_and_validation.md` — query catalogue, relational algebra, per-query result interpretation, validation evidence, and defense assumptions.
+ * Seed Data Alignment: `airline-roster-db/sql/02_seed_data.sql` reconciled to the 17-table Gate 2 schema (idempotent, preserves all engineered edge cases: <12h rest, 30-day expiry, unfilled positions, chained swaps, sick-call auto-flag, home-base mismatches, monthly hour violations).
+ * Diagrams (SVG + Mermaid source in `docs/diagrams/src/`): `query_join_relational_algebra_flow.svg`, `roster_change_rule_validation_sequence.svg`, `rest_window_expiry_interval_logic.svg`.
+
+🧪 Test Data & Edge-Case Diagrams (Day 8 — boundary seeding)
+ * `airline-roster-db/docs/diagrams/Test Data Dependency & Insertion Order DAG.png` — FK-safe insertion order for the seed script.
+ * `airline-roster-db/docs/diagrams/temporal_timeline_overlap_test_cases.svg` (+ Mermaid source in `docs/diagrams/src/`) — rest-gap boundary cases (≥ 12h pass / < 12h fail), half-open interval overlap tests, and 30-day qualification expiry windows.
+ * `airline-roster-db/docs/diagrams/Roster Swap & Absence State Lifecycle Diagram (UML State Machine).png` — swap and absence state lifecycles.
+
+> Diagram format note: all diagrams are delivered as vector SVG (or high-resolution PNG) with Mermaid sources kept in `docs/diagrams/src/`. Labels and row counts inside the diagrams are kept consistent with `sql/03_queries.sql` and `outputs/query_results.txt`.
+
 🚀 Quick Start
  * Create the Schema: Execute `airline-roster-db/sql/01_schema.sql` in PostgreSQL 15+ to initialize all 17 3NF tables, keys, triggers, and integrity constraints (and optionally verify with `airline-roster-db/tests/ddl_verification_tests.sql`).
- * Load Sample Data: Run sql/02_seed_data.sql to populate realistic crew rosters, qualifications, legs, swaps, absences, and boundary test cases.
- * Run Verification Queries: Execute sql/03_queries.sql and compare outputs against outputs/query_results.txt.
+ * Load Sample Data: Run `airline-roster-db/sql/02_seed_data.sql` to populate realistic crew rosters, qualifications, legs, swaps, absences, and boundary test cases.
+ * Run Verification Queries: Execute `airline-roster-db/sql/03_queries.sql` and compare outputs against `airline-roster-db/outputs/query_results.txt`.
 📌 Project Guidelines & Verification Checklist
  * [x] Client Interview & Assumptions: At least 10 clarifying client questions documented alongside explicit modeling assumptions.
  * [x] 3NF Normalization: Two raw operational forms normalized step-by-step to Third Normal Form (3NF).

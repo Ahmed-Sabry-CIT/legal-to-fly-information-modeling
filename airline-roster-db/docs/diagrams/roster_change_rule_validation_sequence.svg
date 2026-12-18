@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="2050" viewBox="0 0 1900 2050" role="img" aria-labelledby="t d">
+<title id="t">UML Sequence Diagram — Roster Change and Rule Validation Workflow</title>
+<desc id="d">Message flow across planner, application transaction, PostgreSQL tables, BEFORE guard triggers, validation functions, AFTER auto-flag triggers, and compliance queries.</desc>
+<defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803D"/>
+    </marker>
+  </defs>
+<rect x="0" y="0" width="1900" height="2050" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1900" height="74" rx="0" fill="#334155" stroke="#334155" stroke-width="0"/><text x="30" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="start">UML Sequence Diagram — Roster Change &amp; Rule Validation Workflow</text><text x="30" y="56" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="normal" fill="#CBD5E1" text-anchor="start">LEG ASSIGNMENT  •  CHAINED SWAP  •  SICK CALL  •  SCHEDULE / CREDENTIAL CHANGE  •  NOTATION: UML 2.5 SEQUENCE</text>
+<circle cx="178.57142857142858" cy="110" r="12" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+<line x1="178.57142857142858" y1="122" x2="178.57142857142858" y2="138" stroke="#334155" stroke-width="2"/>
+<line x1="164.57142857142858" y1="128" x2="192.57142857142858" y2="128" stroke="#334155" stroke-width="2"/>
+<line x1="178.57142857142858" y1="138" x2="166.57142857142858" y2="154" stroke="#334155" stroke-width="2"/>
+<line x1="178.57142857142858" y1="138" x2="190.57142857142858" y2="154" stroke="#334155" stroke-width="2"/>
+<text x="178.57142857142858" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">Operations Planner</text>
+<text x="178.57142857142858" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#64748B" text-anchor="middle">: Planner</text>
+<line x1="178.57142857142858" y1="194" x2="178.57142857142858" y2="2004" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="324.7142857142858" y="100" width="222" height="48" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+<text x="435.7142857142858" y="128" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">Roster API / Transaction</text>
+<text x="435.7142857142858" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#64748B" text-anchor="middle">: Roster API</text>
+<line x1="435.7142857142858" y1="180" x2="435.7142857142858" y2="2004" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="581.8571428571429" y="100" width="222" height="48" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+<text x="692.8571428571429" y="128" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">PostgreSQL Tables</text>
+<text x="692.8571428571429" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#64748B" text-anchor="middle">: PostgreSQL Tables</text>
+<line x1="692.8571428571429" y1="180" x2="692.8571428571429" y2="2004" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="839.0000000000001" y="100" width="222" height="48" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.8"/>
+<text x="950.0000000000001" y="128" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#B45309" text-anchor="middle">BEFORE Guard Triggers</text>
+<text x="950.0000000000001" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#64748B" text-anchor="middle">: BEFORE Guard Triggers</text>
+<line x1="950.0000000000001" y1="180" x2="950.0000000000001" y2="2004" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="1096.1428571428573" y="100" width="222" height="48" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+<text x="1207.1428571428573" y="128" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#2563EB" text-anchor="middle">Validation Functions</text>
+<text x="1207.1428571428573" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#64748B" text-anchor="middle">: Validation Functions</text>
+<line x1="1207.1428571428573" y1="180" x2="1207.1428571428573" y2="2004" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="1353.2857142857144" y="100" width="222" height="48" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8"/>
+<text x="1464.2857142857144" y="128" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#15803D" text-anchor="middle">AFTER Auto-Flag Triggers</text>
+<text x="1464.2857142857144" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#64748B" text-anchor="middle">: AFTER Auto-Flag Triggers</text>
+<line x1="1464.2857142857144" y1="180" x2="1464.2857142857144" y2="2004" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="1610.4285714285716" y="100" width="222" height="48" rx="8" fill="#F1F5F9" stroke="#2563EB" stroke-width="1.8"/>
+<text x="1721.4285714285716" y="128" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#2563EB" text-anchor="middle">03_queries.sql</text>
+<text x="1721.4285714285716" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#64748B" text-anchor="middle">: 03_queries.sql</text>
+<line x1="1721.4285714285716" y1="180" x2="1721.4285714285716" y2="2004" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="36" y="174" width="1828" height="28" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2"/>
+<rect x="36" y="174" width="6" height="28" rx="3" fill="#2563EB"/>
+<text x="54" y="193" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#2563EB" text-anchor="start">Flow 1 — Pre-publication leg assignment  (R02, R04, R05, R06, R08)</text>
+<circle cx="194.57142857142858" cy="225" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="194.57142857142858" y="228" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">1</text>
+<line x1="205.57142857142858" y1="228" x2="422.7142857142858" y2="228" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="307.14285714285717" y="220" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Request placement: crew C on required position RP of leg L</text>
+<circle cx="451.7142857142858" cy="261" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="451.7142857142858" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">2</text>
+<line x1="462.7142857142858" y1="264" x2="1194.1428571428573" y2="264" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="821.4285714285716" y="256" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">fn_check_assignment_eligibility(duty_id, required_position_id)</text>
+<circle cx="1191.1428571428573" cy="297" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="1191.1428571428573" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">3</text>
+<line x1="1180.1428571428573" y1="300" x2="448.7142857142858" y2="300" stroke="#334155" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="821.4285714285716" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">R01 active | R05 rank | R06 duty window | R04 rating + medical |</text>
+<text x="821.4285714285716" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">R08 absence</text>
+<circle cx="419.7142857142858" cy="345" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="419.7142857142858" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">4</text>
+<line x1="408.7142857142858" y1="348" x2="191.57142857142858" y2="348" stroke="#334155" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="307.14285714285717" y="340" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Reject with diagnostic rule code if any check = FALSE (no INSERT)</text>
+<circle cx="451.7142857142858" cy="381" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="451.7142857142858" y="384" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">5</text>
+<line x1="462.7142857142858" y1="384" x2="679.8571428571429" y2="384" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="564.2857142857143" y="376" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">BEGIN; INSERT leg_assignments (duty, RP, version=1, ACTIVE)</text>
+<circle cx="708.8571428571429" cy="417" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="708.8571428571429" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">6</text>
+<line x1="719.8571428571429" y1="420" x2="937.0000000000001" y2="420" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="821.4285714285716" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">trg_leg_assignments_unique_active_crew_leg +</text>
+<text x="821.4285714285716" y="412" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">trg_leg_assignments_duty_window</text>
+<circle cx="934.0000000000001" cy="465" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="934.0000000000001" y="468" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">7</text>
+<line x1="923.0000000000001" y1="468" x2="705.8571428571429" y2="468" stroke="#334155" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="821.4285714285716" y="460" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Pass | RAISE 23505 / 23514 -&gt; ROLLBACK</text>
+<circle cx="451.7142857142858" cy="501" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="451.7142857142858" y="504" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">8</text>
+<line x1="462.7142857142858" y1="504" x2="1194.1428571428573" y2="504" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="821.4285714285716" y="484" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">fn_check_duty_rest_gap(crew, duty, 12.0) — rest checked on both</text>
+<text x="821.4285714285716" y="496" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">sides</text>
+<circle cx="1191.1428571428573" cy="549" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="1191.1428571428573" y="552" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">9</text>
+<line x1="1180.1428571428573" y1="552" x2="448.7142857142858" y2="552" stroke="#334155" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="821.4285714285716" y="532" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">gap_hours &amp; is_compliant (BEFORE / AFTER) • 12h00m PASS, 11h59m</text>
+<text x="821.4285714285716" y="544" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">FAIL</text>
+<circle cx="451.7142857142858" cy="597" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="451.7142857142858" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">10</text>
+<line x1="462.7142857142858" y1="600" x2="679.8571428571429" y2="600" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="564.2857142857143" y="592" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">COMMIT</text>
+<circle cx="419.7142857142858" cy="633" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="419.7142857142858" y="636" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">11</text>
+<line x1="408.7142857142858" y1="636" x2="191.57142857142858" y2="636" stroke="#334155" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="307.14285714285717" y="628" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Placement confirmed</text>
+<rect x="36" y="644" width="1828" height="28" rx="6" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.2"/>
+<rect x="36" y="644" width="6" height="28" rx="3" fill="#6D28D9"/>
+<text x="54" y="663" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#6D28D9" text-anchor="start">Flow 2 — Chained roster swap approval  (R09)</text>
+<circle cx="194.57142857142858" cy="695" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="194.57142857142858" y="698" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">12</text>
+<line x1="205.57142857142858" y1="698" x2="422.7142857142858" y2="698" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="307.14285714285717" y="678" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Submit swap SW-2026-001: outgoing assignment v1 -&gt; replacement v2</text>
+<text x="307.14285714285717" y="690" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">(same required_position)</text>
+<circle cx="451.7142857142858" cy="743" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="451.7142857142858" y="746" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">13</text>
+<line x1="462.7142857142858" y1="746" x2="679.8571428571429" y2="746" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="564.2857142857143" y="738" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">INSERT roster_swaps (PENDING) + swap_items (outgoing, replacement)</text>
+<circle cx="194.57142857142858" cy="779" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="194.57142857142858" y="782" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">14</text>
+<line x1="205.57142857142858" y1="782" x2="422.7142857142858" y2="782" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="307.14285714285717" y="774" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Approve swap</text>
+<circle cx="451.7142857142858" cy="815" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="451.7142857142858" y="818" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">15</text>
+<line x1="462.7142857142858" y1="818" x2="679.8571428571429" y2="818" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="564.2857142857143" y="798" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">UPDATE outgoing v1 -&gt; SUPERSEDED; INSERT v2 ACTIVE; UPDATE swap -&gt;</text>
+<text x="564.2857142857143" y="810" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">APPROVED</text>
+<circle cx="708.8571428571429" cy="863" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="708.8571428571429" y="866" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">16</text>
+<line x1="719.8571428571429" y1="866" x2="937.0000000000001" y2="866" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="821.4285714285716" y="858" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">trg_roster_swaps_approval_check + trg_swap_items_integrity</text>
+<circle cx="934.0000000000001" cy="899" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="934.0000000000001" y="902" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">17</text>
+<line x1="923.0000000000001" y1="902" x2="705.8571428571429" y2="902" stroke="#334155" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="821.4285714285716" y="894" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Reject 23514 / 23505 or pass; approved rows are immutable</text>
+<circle cx="451.7142857142858" cy="935" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="451.7142857142858" y="938" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">18</text>
+<line x1="462.7142857142858" y1="938" x2="679.8571428571429" y2="938" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="564.2857142857143" y="918" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">COMMIT — chained SW-2026-002: v2 -&gt; v3 ACTIVE (audit lineage</text>
+<text x="564.2857142857143" y="930" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">preserved)</text>
+<circle cx="419.7142857142858" cy="983" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="419.7142857142858" y="986" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">19</text>
+<line x1="408.7142857142858" y1="986" x2="191.57142857142858" y2="986" stroke="#334155" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="307.14285714285717" y="978" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Swap approved: v1 SUPERSEDED -&gt; v2 SUPERSEDED -&gt; v3 ACTIVE</text>
+<rect x="36" y="994" width="1828" height="28" rx="6" fill="#FFFFFF" stroke="#15803D" stroke-width="1.2"/>
+<rect x="36" y="994" width="6" height="28" rx="3" fill="#15803D"/>
+<text x="54" y="1013" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#15803D" text-anchor="start">Flow 3 — Sick-call absence &amp; replacement search  (R08 -&gt; R02 / R04 / R05)</text>
+<circle cx="194.57142857142858" cy="1045" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="194.57142857142858" y="1048" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">20</text>
+<line x1="205.57142857142858" y1="1048" x2="422.7142857142858" y2="1048" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="307.14285714285717" y="1028" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Report sick ABS-2026-001: crew 15, 2026-12-14 00:00 -&gt; 2026-12-15</text>
+<text x="307.14285714285717" y="1040" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">23:59</text>
+<circle cx="451.7142857142858" cy="1093" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="451.7142857142858" y="1096" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">21</text>
+<line x1="462.7142857142858" y1="1096" x2="679.8571428571429" y2="1096" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="564.2857142857143" y="1088" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">BEGIN; INSERT absences (SICK, interval)</text>
+<circle cx="708.8571428571429" cy="1129" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="708.8571428571429" y="1132" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">22</text>
+<line x1="719.8571428571429" y1="1132" x2="1451.2857142857144" y2="1132" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1078.5714285714287" y="1124" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">trg_absences_flag_future_assignments</text>
+<circle cx="1448.2857142857144" cy="1165" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="1448.2857142857144" y="1168" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">23</text>
+<line x1="1437.2857142857144" y1="1168" x2="705.8571428571429" y2="1168" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1078.5714285714287" y="1148" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Flag overlapping future ACTIVE -&gt; FLAGGED (leg 6, assignment 27);</text>
+<text x="1078.5714285714287" y="1160" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">COMPLETED untouched</text>
+<circle cx="451.7142857142858" cy="1213" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="451.7142857142858" y="1216" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">24</text>
+<line x1="462.7142857142858" y1="1216" x2="679.8571428571429" y2="1216" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="564.2857142857143" y="1208" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">COMMIT — absence saved, exception recorded</text>
+<circle cx="194.57142857142858" cy="1249" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="194.57142857142858" y="1252" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">25</text>
+<line x1="205.57142857142858" y1="1252" x2="1708.4285714285716" y2="1252" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="950.0000000000001" y="1232" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Run EQ5 (valid replacement candidates) + EQ9 (flag exception</text>
+<text x="950.0000000000001" y="1244" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">queue)</text>
+<circle cx="1705.4285714285716" cy="1297" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="1705.4285714285716" y="1300" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">26</text>
+<line x1="1694.4285714285716" y1="1300" x2="705.8571428571429" y2="1300" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1207.1428571428573" y="1280" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Credentials + rank eligibility + rest &gt;= 12h + anti-joins</text>
+<text x="1207.1428571428573" y="1292" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">(absence, duty, active leg)</text>
+<circle cx="708.8571428571429" cy="1345" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="708.8571428571429" y="1348" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">27</text>
+<line x1="719.8571428571429" y1="1348" x2="1708.4285714285716" y2="1348" stroke="#334155" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="1207.1428571428573" y="1340" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Candidates: crew 18 &amp; crew 19; crew 17 blocked (8.5h rest &lt; 12h)</text>
+<circle cx="1705.4285714285716" cy="1381" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="1705.4285714285716" y="1384" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">28</text>
+<line x1="1694.4285714285716" y1="1384" x2="191.57142857142858" y2="1384" stroke="#334155" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="950.0000000000001" y="1376" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Eligible replacement list + flagged assignment evidence</text>
+<rect x="36" y="1392" width="1828" height="28" rx="6" fill="#FFFFFF" stroke="#B45309" stroke-width="1.2"/>
+<rect x="36" y="1392" width="6" height="28" rx="3" fill="#B45309"/>
+<text x="54" y="1411" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#B45309" text-anchor="start">Flow 4 — Schedule / credential disruption &amp; compliance reporting  (R10, R03, R07)</text>
+<circle cx="194.57142857142858" cy="1443" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="194.57142857142858" y="1446" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">29</text>
+<line x1="205.57142857142858" y1="1446" x2="422.7142857142858" y2="1446" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="307.14285714285717" y="1438" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Update leg aircraft / retime, or revoke or shorten a qualification</text>
+<circle cx="451.7142857142858" cy="1479" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="451.7142857142858" y="1482" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">30</text>
+<line x1="462.7142857142858" y1="1482" x2="679.8571428571429" y2="1482" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="564.2857142857143" y="1474" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">UPDATE flight_legs / crew_qualifications / duty_periods</text>
+<circle cx="708.8571428571429" cy="1515" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="708.8571428571429" y="1518" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">31</text>
+<line x1="719.8571428571429" y1="1518" x2="1451.2857142857144" y2="1518" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1078.5714285714287" y="1486" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">trg_flight_legs_schedule_change_flag /</text>
+<text x="1078.5714285714287" y="1498" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">trg_crew_qualifications_change_flag /</text>
+<text x="1078.5714285714287" y="1510" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">trg_duty_periods_window_change_flag</text>
+<circle cx="1448.2857142857144" cy="1575" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="1448.2857142857144" y="1578" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">32</text>
+<line x1="1437.2857142857144" y1="1578" x2="705.8571428571429" y2="1578" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1078.5714285714287" y="1558" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Flag exposed ACTIVE placements (another ACTIVE credential may</text>
+<text x="1078.5714285714287" y="1570" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">still cover the leg)</text>
+<circle cx="451.7142857142858" cy="1623" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="451.7142857142858" y="1626" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">33</text>
+<line x1="462.7142857142858" y1="1626" x2="679.8571428571429" y2="1626" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="564.2857142857143" y="1618" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">COMMIT (operational change saved; exceptions recorded)</text>
+<circle cx="194.57142857142858" cy="1659" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="194.57142857142858" y="1662" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">34</text>
+<line x1="205.57142857142858" y1="1662" x2="1708.4285714285716" y2="1662" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="950.0000000000001" y="1642" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Run MQ1-MQ3 + EQ4-EQ9 (anchor as_of_date = 2026-12-12, leg 3 /</text>
+<text x="950.0000000000001" y="1654" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">B77W)</text>
+<circle cx="1705.4285714285716" cy="1707" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="1705.4285714285716" y="1710" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">35</text>
+<line x1="1694.4285714285716" y1="1710" x2="705.8571428571429" y2="1710" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1207.1428571428573" y="1702" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Read-only compliance SELECTs (joins, anti-joins, window functions)</text>
+<circle cx="708.8571428571429" cy="1743" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="708.8571428571429" y="1746" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">36</text>
+<line x1="719.8571428571429" y1="1746" x2="1708.4285714285716" y2="1746" stroke="#334155" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="1207.1428571428573" y="1726" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">MQ1 3 | MQ2 15 | MQ3 3 | EQ4 2 | EQ5 2 | EQ6 6 | EQ7 63 | EQ8 9 |</text>
+<text x="1207.1428571428573" y="1738" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">EQ9 1</text>
+<circle cx="1705.4285714285716" cy="1791" r="9" fill="#FFFFFF" stroke="#334155" stroke-width="1"/>
+<text x="1705.4285714285716" y="1794" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">37</text>
+<line x1="1694.4285714285716" y1="1794" x2="191.57142857142858" y2="1794" stroke="#334155" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="950.0000000000001" y="1774" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">Action queues: vacancies, expiring credentials, rest exclusions,</text>
+<text x="950.0000000000001" y="1786" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="normal" fill="#334155" text-anchor="middle">hour violations</text>
+<line x1="24" y1="2014" x2="1876" y2="2014" stroke="#CBD5E1" stroke-width="1"/><text x="24" y="2034" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748B" text-anchor="start">Legal to Fly — Airline Crew Rostering DB  |  Prepared by Youssef Eid Helal (ID: 931250648) — SQL Query Engineering &amp; Compliance Validation Lead  |  Day 9 (11 Dec 2026)</text>
+</svg>

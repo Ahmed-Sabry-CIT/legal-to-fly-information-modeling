@@ -1,0 +1,209 @@
+================================================================================
+LEGAL TO FLY — AIRLINE CREW ROSTERING DATABASE
+SQL QUERY EXECUTION RESULTS (sql/03_queries.sql)
+================================================================================
+Prepared by : Youssef Eid Helal (ID: 931250648) — SQL Query Engineering & Compliance Validation Lead
+RDBMS       : PostgreSQL 17.7
+Database    : airline_roster_db (17-table Gate 2 schema + 02_seed_data.sql)
+Session TZ  : UTC
+Audit anchor: as_of_date = 2026-12-12 (roster freeze); Q1 target leg = 3 (LHR -> JFK, B77W)
+Queries     : 3 mandatory (MQ1-MQ3) + 6 extended (EQ4-EQ9) = 9 total
+================================================================================
+
+--------------------------------------------------------------------------------
+MQ1 — CREW QUALIFIED FOR AIRCRAFT A WITH >= 12 HOURS REST BEFORE LEG L
+--------------------------------------------------------------------------------
+Rows returned: 3
+
++--------+-----------+---------+---------------+------------+---------------------+---------------+-----------+----------------+-------------+------------------+-----------+-----------------------+-----------------------+--------------------+----------------+
+| leg_id | flight_no | leg_seq | aircraft_code | route      | sched_dep_utc       | open_position | rank_code | crew_member_id | employee_no | full_name        | home_base | last_duty_release_utc | rest_hours_before_leg | type_rating_expiry | medical_expiry |
++--------+-----------+---------+---------------+------------+---------------------+---------------+-----------+----------------+-------------+------------------+-----------+-----------------------+-----------------------+--------------------+----------------+
+| 3      | MS 985    | 2       | B77W          | LHR -> JFK | 2026-12-13 10:00:00 | FA            | FA        | 15             | EMP-4001    | FA. Nourhan Adel | CAI       | 2026-12-12 14:30:00   | 19.50                 | NULL               | 2027-02-15     |
+| 3      | MS 985    | 2       | B77W          | LHR -> JFK | 2026-12-13 10:00:00 | FO            | FO        | 6              | EMP-2001    | FO. Omar Farouk  | CAI       | 2026-12-12 14:30:00   | 19.50                 | 2026-12-20         | 2027-09-01     |
+| 3      | MS 985    | 2       | B77W          | LHR -> JFK | 2026-12-13 10:00:00 | FO            | FO        | 8              | EMP-2003    | FO. Salma Hegazy | CAI       | NULL                  | NULL                  | 2027-02-01         | 2027-04-01     |
++--------+-----------+---------+---------------+------------+---------------------+---------------+-----------+----------------+-------------+------------------+-----------+-----------------------+-----------------------+--------------------+----------------+
+
+--------------------------------------------------------------------------------
+MQ2 — FLIGHT LEGS WITH MISSING REQUIRED POSITIONS
+--------------------------------------------------------------------------------
+Rows returned: 15
+
++--------+---------+-----------+------------+---------------------+------------+---------------+------------------+-----------+---------------+---------------+----------------------+
+| leg_id | leg_seq | flight_no | route      | sched_dep_utc       | leg_status | position_code | position_name    | min_count | filled_active | missing_count | active_assigned_crew |
++--------+---------+-----------+------------+---------------------+------------+---------------+------------------+-----------+---------------+---------------+----------------------+
+| 3      | 2       | MS 985    | LHR -> JFK | 2026-12-13 10:00:00 | PUBLISHED  | FA            | Flight Attendant | 2         | 1             | 1             | {FA. Mariam Samir}   |
+| 3      | 2       | MS 985    | LHR -> JFK | 2026-12-13 10:00:00 | PUBLISHED  | FO            | First Officer    | 1         | 0             | 1             | NULL                 |
+| 4      | 1       | MS 910    | CAI -> DXB | 2026-12-13 14:00:00 | PUBLISHED  | FA            | Flight Attendant | 2         | 1             | 1             | {FA. Khaled Mostafa} |
+| 6      | 1       | MS 799    | CAI -> CDG | 2026-12-14 09:00:00 | PUBLISHED  | FA            | Flight Attendant | 2         | 1             | 1             | {FA. Mariam Samir}   |
+| 9      | 1       | MS 731    | CAI -> IST | 2026-12-15 11:00:00 | PUBLISHED  | FA            | Flight Attendant | 2         | 1             | 1             | {FA. Khaled Mostafa} |
+| 9      | 1       | MS 731    | CAI -> IST | 2026-12-15 11:00:00 | PUBLISHED  | FO            | First Officer    | 1         | 0             | 1             | NULL                 |
+| 13     | 1       | MS 964    | CAI -> HND | 2026-12-18 01:00:00 | PUBLISHED  | FA            | Flight Attendant | 2         | 0             | 2             | NULL                 |
+| 16     | 1       | MS 721    | CAI -> FRA | 2026-12-20 08:00:00 | DRAFT      | CPT           | Captain          | 1         | 0             | 1             | NULL                 |
+| 16     | 1       | MS 721    | CAI -> FRA | 2026-12-20 08:00:00 | DRAFT      | FA            | Flight Attendant | 2         | 0             | 2             | NULL                 |
+| 16     | 1       | MS 721    | CAI -> FRA | 2026-12-20 08:00:00 | DRAFT      | FO            | First Officer    | 1         | 0             | 1             | NULL                 |
+| 20     | 1       | MS 785    | CAI -> AMM | 2026-12-23 07:00:00 | DRAFT      | CPT           | Captain          | 1         | 0             | 1             | NULL                 |
+| 20     | 1       | MS 785    | CAI -> AMM | 2026-12-23 07:00:00 | DRAFT      | FA            | Flight Attendant | 1         | 0             | 1             | NULL                 |
+| 20     | 1       | MS 785    | CAI -> AMM | 2026-12-23 07:00:00 | DRAFT      | FO            | First Officer    | 1         | 0             | 1             | NULL                 |
+| 20     | 1       | MS 785    | CAI -> AMM | 2026-12-23 07:00:00 | DRAFT      | PUR           | Cabin Purser     | 1         | 0             | 1             | NULL                 |
+| 19     | 1       | MS 800    | CAI -> CDG | 2026-12-29 09:00:00 | PUBLISHED  | FA            | Flight Attendant | 2         | 1             | 1             | {FA. Khaled Mostafa} |
++--------+---------+-----------+------------+---------------------+------------+---------------+------------------+-----------+---------------+---------------+----------------------+
+
+--------------------------------------------------------------------------------
+MQ3 — CREW WHOSE QUALIFICATION EXPIRES WITHIN 30 DAYS AND WHO ARE ASSIGNED
+--------------------------------------------------------------------------------
+Rows returned: 3
+
++----------------+-------------+-------------------------+-----------+-----------+--------------------------------------+---------------+--------+--------------+-------------+-------------------+-----------------+-----------+---------+------------+---------------------+------------------+---------------+-------------------+
+| crew_member_id | employee_no | full_name               | rank_code | qual_code | qual_name                            | qual_category | issuer | issuance_ref | expiry_date | days_until_expiry | assigned_leg_id | flight_no | leg_seq | route      | sched_dep_utc       | days_past_expiry | position_code | assignment_status |
++----------------+-------------+-------------------------+-----------+-----------+--------------------------------------+---------------+--------+--------------+-------------+-------------------+-----------------+-----------+---------+------------+---------------------+------------------+---------------+-------------------+
+| 2              | EMP-1002    | Capt. Hany Abdel-Rahman | CPT       | MED-CL1   | Class 1 Medical Certificate          | MEDICAL       | ECAA   | MED-002      | 2026-12-18  | 6                 | 17              | MS 777    | 1       | CAI -> LHR | 2026-12-22 08:00:00 | 4                | CPT           | ACTIVE            |
+| 6              | EMP-2001    | FO. Omar Farouk         | FO        | TR-B77W   | Boeing 777-300ER Type Rating         | TYPE_RATING   | ECAA   | CERT-009     | 2026-12-20  | 8                 | 18              | MS 912    | 1       | CAI -> DXB | 2026-12-25 10:00:00 | 5                | FO            | ACTIVE            |
+| 17             | EMP-4003    | FA. Khaled Mostafa      | FA        | SEP-GEN   | Annual Safety & Emergency Procedures | SAFETY        | ECAA   | SEP-007      | 2026-12-28  | 16                | 19              | MS 800    | 1       | CAI -> CDG | 2026-12-29 09:00:00 | 1                | FA            | ACTIVE            |
++----------------+-------------+-------------------------+-----------+-----------+--------------------------------------+---------------+--------+--------------+-------------+-------------------+-----------------+-----------+---------+------------+---------------------+------------------+---------------+-------------------+
+
+--------------------------------------------------------------------------------
+EQ4 — MONTHLY CUMULATIVE DUTY-HOUR VIOLATIONS (R03)
+--------------------------------------------------------------------------------
+Rows returned: 2
+
++----------------+-------------+------------------+-----------+------------+------------+------------------+------------------+--------------+-------------------+
+| crew_member_id | employee_no | full_name        | rank_code | duty_month | duty_count | total_duty_hours | policy_cap_hours | excess_hours | compliance_status |
++----------------+-------------+------------------+-----------+------------+------------+------------------+------------------+--------------+-------------------+
+| 18             | EMP-4004    | FA. Yasmin Fouad | FA        | 2026-12-01 | 10         | 111.25           | 100.0            | 11.25        | VIOLATION         |
+| 19             | EMP-4005    | FA. Amr El-Din   | FA        | 2026-12-01 | 10         | 109.00           | 100.0            | 9.00         | VIOLATION         |
++----------------+-------------+------------------+-----------+------------+------------+------------------+------------------+--------------+-------------------+
+
+--------------------------------------------------------------------------------
+EQ5 — VALID REPLACEMENT CANDIDATES FOR SICK-CALL ABSENCES (R08 -> R02/R04/R05)
+--------------------------------------------------------------------------------
+Rows returned: 2
+
++--------------+------------------+-----------------------+--------+-----------+------------+---------------------+---------------+-----------------+-------------------+-------------+------------------+-----------+-----------+-----------------------+-----------------------+--------------------+----------------+------------------+
+| report_ref   | absent_crew_name | flagged_assignment_id | leg_id | flight_no | route      | sched_dep_utc       | aircraft_code | vacant_position | candidate_crew_id | employee_no | candidate_name   | rank_code | home_base | last_duty_release_utc | rest_hours_before_leg | type_rating_expiry | medical_expiry | candidate_status |
++--------------+------------------+-----------------------+--------+-----------+------------+---------------------+---------------+-----------------+-------------------+-------------+------------------+-----------+-----------+-----------------------+-----------------------+--------------------+----------------+------------------+
+| ABS-2026-001 | FA. Nourhan Adel | 27                    | 6      | MS 799    | CAI -> CDG | 2026-12-14 09:00:00 | B77W          | FA              | 18                | EMP-4004    | FA. Yasmin Fouad | FA        | CAI       | 2026-12-13 07:30:00   | 25.50                 | NULL               | 2027-09-01     | ELIGIBLE         |
+| ABS-2026-001 | FA. Nourhan Adel | 27                    | 6      | MS 799    | CAI -> CDG | 2026-12-14 09:00:00 | B77W          | FA              | 19                | EMP-4005    | FA. Amr El-Din   | FA        | CAI       | 2026-12-13 07:30:00   | 25.50                 | NULL               | 2027-10-01     | ELIGIBLE         |
++--------------+------------------+-----------------------+--------+-----------+------------+---------------------+---------------+-----------------+-------------------+-------------+------------------+-----------+-----------+-----------------------+-----------------------+--------------------+----------------+------------------+
+
+--------------------------------------------------------------------------------
+EQ6 — ROSTER SWAP AUDIT HISTORY WITH CHAINED-SWAP DEPTH (R09)
+--------------------------------------------------------------------------------
+Rows returned: 6
+
++-------------+-------------+---------------------+------------+--------+-----------+------------+---------------+----------------------+-------------------------+------------------+----------------------------+-------------------------+-----------------------+---------------------+-------------------------------+
+| swap_ref    | swap_status | requested_utc       | chain_step | leg_id | flight_no | route      | position_code | outgoing_employee_no | outgoing_crew           | outgoing_version | outgoing_assignment_status | replacement_employee_no | replacement_crew      | replacement_version | replacement_assignment_status |
++-------------+-------------+---------------------+------------+--------+-----------+------------+---------------+----------------------+-------------------------+------------------+----------------------------+-------------------------+-----------------------+---------------------+-------------------------------+
+| SW-2026-001 | APPROVED    | 2026-12-11 16:00:00 | 1          | 1      | MS 777    | CAI -> LHR | CPT           | EMP-1001             | Capt. Tarek El-Mansoury | 1                | SUPERSEDED                 | EMP-1003                | Capt. Nadia El-Shazly | 2                   | SUPERSEDED                    |
+| SW-2026-002 | APPROVED    | 2026-12-11 18:30:00 | 2          | 1      | MS 777    | CAI -> LHR | CPT           | EMP-1003             | Capt. Nadia El-Shazly   | 2                | SUPERSEDED                 | EMP-1004                | Capt. Karim Zaki      | 3                   | ACTIVE                        |
+| SW-2026-003 | PENDING     | 2026-12-12 09:00:00 | 1          | 11     | MS 778    | LHR -> CAI | FA            | EMP-4004             | FA. Yasmin Fouad        | 1                | ACTIVE                     | NULL                    | NULL                  | NULL                | NULL                          |
+| SW-2026-004 | REJECTED    | 2026-12-12 10:15:00 | 1          | 2      | MS 985    | CAI -> LHR | FO            | EMP-2002             | FO. Youssef Nabil       | 1                | ACTIVE                     | NULL                    | NULL                  | NULL                | NULL                          |
+| SW-2026-005 | PENDING     | 2026-12-12 11:30:00 | 1          | 11     | MS 778    | LHR -> CAI | PUR           | EMP-3002             | Purser Dina Gamal       | 1                | ACTIVE                     | NULL                    | NULL                  | NULL                | NULL                          |
+| SW-2026-006 | REJECTED    | 2026-12-12 12:45:00 | 1          | 14     | MS 986    | JFK -> CAI | FO            | EMP-2005             | FO. Layla Mansour       | 1                | ACTIVE                     | NULL                    | NULL                  | NULL                | NULL                          |
++-------------+-------------+---------------------+------------+--------+-----------+------------+---------------+----------------------+-------------------------+------------------+----------------------------+-------------------------+-----------------------+---------------------+-------------------------------+
+
+--------------------------------------------------------------------------------
+EQ7 — HOME-BASE DEPARTURE AND RETURN COMPLIANCE AUDIT (R07)
+--------------------------------------------------------------------------------
+Rows returned: 63
+
++----------------+-------------+-------------------------+-----------+-----------+-------------------+----------------+---------------------+---------------------+---------------+-------------------------+----------------------+--------------------+
+| crew_member_id | employee_no | full_name               | rank_code | home_base | home_base_airport | duty_period_id | duty_first_dep_utc  | duty_last_arr_utc   | flights_flown | first_departure_airport | last_arrival_airport | mismatch_type      |
++----------------+-------------+-------------------------+-----------+-----------+-------------------+----------------+---------------------+---------------------+---------------+-------------------------+----------------------+--------------------+
+| 1              | EMP-1001    | Capt. Tarek El-Mansoury | CPT       | CAI       | CAI               | 33             | 2026-12-16 09:30:00 | 2026-12-16 13:00:00 | MS 755        | CAI                     | FCO                  | RETURN_MISMATCH    |
+| 1              | EMP-1001    | Capt. Tarek El-Mansoury | CPT       | CAI       | CAI               | 46             | 2026-12-18 01:00:00 | 2026-12-18 12:30:00 | MS 964        | CAI                     | HND                  | RETURN_MISMATCH    |
+| 1              | EMP-1001    | Capt. Tarek El-Mansoury | CPT       | CAI       | CAI               | 68             | 2026-12-29 09:00:00 | 2026-12-29 14:00:00 | MS 800        | CAI                     | CDG                  | RETURN_MISMATCH    |
+| 2              | EMP-1002    | Capt. Hany Abdel-Rahman | CPT       | CAI       | CAI               | 7              | 2026-12-13 01:00:00 | 2026-12-13 06:30:00 | MS 985        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 2              | EMP-1002    | Capt. Hany Abdel-Rahman | CPT       | CAI       | CAI               | 59             | 2026-12-22 08:00:00 | 2026-12-22 13:30:00 | MS 777        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 3              | EMP-1003    | Capt. Nadia El-Shazly   | CPT       | CAI       | CAI               | 26             | 2026-12-15 06:00:00 | 2026-12-15 08:15:00 | MS 661        | CAI                     | JED                  | RETURN_MISMATCH    |
+| 3              | EMP-1003    | Capt. Nadia El-Shazly   | CPT       | CAI       | CAI               | 42             | 2026-12-17 07:00:00 | 2026-12-17 09:15:00 | MS 663        | CAI                     | JED                  | RETURN_MISMATCH    |
+| 4              | EMP-1004    | Capt. Karim Zaki        | CPT       | DXB       | DXB               | 72             | 2026-12-12 08:00:00 | 2026-12-12 13:30:00 | MS 777        | CAI                     | LHR                  | BOTH               |
+| 4              | EMP-1004    | Capt. Karim Zaki        | CPT       | DXB       | DXB               | 15             | 2026-12-13 10:00:00 | 2026-12-13 18:00:00 | MS 985        | LHR                     | JFK                  | BOTH               |
+| 4              | EMP-1004    | Capt. Karim Zaki        | CPT       | DXB       | DXB               | 37             | 2026-12-16 14:00:00 | 2026-12-16 19:00:00 | MS 778        | LHR                     | CAI                  | BOTH               |
+| 4              | EMP-1004    | Capt. Karim Zaki        | CPT       | DXB       | DXB               | 49             | 2026-12-18 22:00:00 | 2026-12-19 08:30:00 | MS 986        | JFK                     | CAI                  | BOTH               |
+| 4              | EMP-1004    | Capt. Karim Zaki        | CPT       | DXB       | DXB               | 64             | 2026-12-25 10:00:00 | 2026-12-25 13:30:00 | MS 912        | CAI                     | DXB                  | DEPARTURE_MISMATCH |
+| 5              | EMP-1005    | Capt. Mahmoud Badawi    | CPT       | CAI       | CAI               | 30             | 2026-12-15 11:00:00 | 2026-12-15 13:30:00 | MS 731        | CAI                     | IST                  | RETURN_MISMATCH    |
+| 5              | EMP-1005    | Capt. Mahmoud Badawi    | CPT       | CAI       | CAI               | 54             | 2026-12-19 11:00:00 | 2026-12-19 14:30:00 | MS 665        | CAI                     | DXB                  | RETURN_MISMATCH    |
+| 6              | EMP-2001    | FO. Omar Farouk         | FO        | CAI       | CAI               | 2              | 2026-12-12 08:00:00 | 2026-12-12 13:30:00 | MS 777        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 6              | EMP-2001    | FO. Omar Farouk         | FO        | CAI       | CAI               | 65             | 2026-12-25 10:00:00 | 2026-12-25 13:30:00 | MS 912        | CAI                     | DXB                  | RETURN_MISMATCH    |
+| 7              | EMP-2002    | FO. Youssef Nabil       | FO        | CAI       | CAI               | 8              | 2026-12-13 01:00:00 | 2026-12-13 06:30:00 | MS 985        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 7              | EMP-2002    | FO. Youssef Nabil       | FO        | CAI       | CAI               | 34             | 2026-12-16 09:30:00 | 2026-12-16 13:00:00 | MS 755        | CAI                     | FCO                  | RETURN_MISMATCH    |
+| 7              | EMP-2002    | FO. Youssef Nabil       | FO        | CAI       | CAI               | 55             | 2026-12-19 11:00:00 | 2026-12-19 14:30:00 | MS 665        | CAI                     | DXB                  | RETURN_MISMATCH    |
+| 7              | EMP-2002    | FO. Youssef Nabil       | FO        | CAI       | CAI               | 69             | 2026-12-29 09:00:00 | 2026-12-29 14:00:00 | MS 800        | CAI                     | CDG                  | RETURN_MISMATCH    |
+| 8              | EMP-2003    | FO. Salma Hegazy        | FO        | CAI       | CAI               | 47             | 2026-12-18 01:00:00 | 2026-12-18 12:30:00 | MS 964        | CAI                     | HND                  | RETURN_MISMATCH    |
+| 8              | EMP-2003    | FO. Salma Hegazy        | FO        | CAI       | CAI               | 60             | 2026-12-22 08:00:00 | 2026-12-22 13:30:00 | MS 777        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 9              | EMP-2004    | FO. Rami Tadros         | FO        | CAI       | CAI               | 27             | 2026-12-15 06:00:00 | 2026-12-15 08:15:00 | MS 661        | CAI                     | JED                  | RETURN_MISMATCH    |
+| 9              | EMP-2004    | FO. Rami Tadros         | FO        | CAI       | CAI               | 43             | 2026-12-17 07:00:00 | 2026-12-17 09:15:00 | MS 663        | CAI                     | JED                  | RETURN_MISMATCH    |
+| 10             | EMP-2005    | FO. Layla Mansour       | FO        | LHR       | LHR               | 17             | 2026-12-13 14:00:00 | 2026-12-13 23:30:00 | MS 910        | CAI                     | CAI                  | BOTH               |
+| 10             | EMP-2005    | FO. Layla Mansour       | FO        | LHR       | LHR               | 38             | 2026-12-16 14:00:00 | 2026-12-16 19:00:00 | MS 778        | LHR                     | CAI                  | RETURN_MISMATCH    |
+| 10             | EMP-2005    | FO. Layla Mansour       | FO        | LHR       | LHR               | 50             | 2026-12-18 22:00:00 | 2026-12-19 08:30:00 | MS 986        | JFK                     | CAI                  | BOTH               |
+| 11             | EMP-3001    | Purser Mona El-Kholy    | PUR       | CAI       | CAI               | 3              | 2026-12-12 08:00:00 | 2026-12-12 13:30:00 | MS 777        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 11             | EMP-3001    | Purser Mona El-Kholy    | PUR       | CAI       | CAI               | 35             | 2026-12-16 09:30:00 | 2026-12-16 13:00:00 | MS 755        | CAI                     | FCO                  | RETURN_MISMATCH    |
+| 11             | EMP-3001    | Purser Mona El-Kholy    | PUR       | CAI       | CAI               | 48             | 2026-12-18 01:00:00 | 2026-12-18 12:30:00 | MS 964        | CAI                     | HND                  | RETURN_MISMATCH    |
+| 11             | EMP-3001    | Purser Mona El-Kholy    | PUR       | CAI       | CAI               | 66             | 2026-12-25 10:00:00 | 2026-12-25 13:30:00 | MS 912        | CAI                     | DXB                  | RETURN_MISMATCH    |
+| 12             | EMP-3002    | Purser Dina Gamal       | PUR       | CAI       | CAI               | 9              | 2026-12-13 01:00:00 | 2026-12-13 06:30:00 | MS 985        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 12             | EMP-3002    | Purser Dina Gamal       | PUR       | CAI       | CAI               | 39             | 2026-12-16 14:00:00 | 2026-12-16 19:00:00 | MS 778        | LHR                     | CAI                  | DEPARTURE_MISMATCH |
+| 12             | EMP-3002    | Purser Dina Gamal       | PUR       | CAI       | CAI               | 56             | 2026-12-19 11:00:00 | 2026-12-19 14:30:00 | MS 665        | CAI                     | DXB                  | RETURN_MISMATCH    |
+| 12             | EMP-3002    | Purser Dina Gamal       | PUR       | CAI       | CAI               | 61             | 2026-12-22 08:00:00 | 2026-12-22 13:30:00 | MS 777        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 13             | EMP-3003    | Purser Sherif Lotfy     | PUR       | CAI       | CAI               | 13             | 2026-12-13 10:00:00 | 2026-12-13 18:00:00 | MS 985        | LHR                     | JFK                  | BOTH               |
+| 13             | EMP-3003    | Purser Sherif Lotfy     | PUR       | CAI       | CAI               | 28             | 2026-12-15 06:00:00 | 2026-12-15 08:15:00 | MS 661        | CAI                     | JED                  | RETURN_MISMATCH    |
+| 13             | EMP-3003    | Purser Sherif Lotfy     | PUR       | CAI       | CAI               | 44             | 2026-12-17 07:00:00 | 2026-12-17 09:15:00 | MS 663        | CAI                     | JED                  | RETURN_MISMATCH    |
+| 13             | EMP-3003    | Purser Sherif Lotfy     | PUR       | CAI       | CAI               | 70             | 2026-12-29 09:00:00 | 2026-12-29 14:00:00 | MS 800        | CAI                     | CDG                  | RETURN_MISMATCH    |
+| 14             | EMP-3004    | Purser Rania Iskandar   | PUR       | DXB       | DXB               | 31             | 2026-12-15 11:00:00 | 2026-12-15 13:30:00 | MS 731        | CAI                     | IST                  | BOTH               |
+| 14             | EMP-3004    | Purser Rania Iskandar   | PUR       | DXB       | DXB               | 51             | 2026-12-18 22:00:00 | 2026-12-19 08:30:00 | MS 986        | JFK                     | CAI                  | BOTH               |
+| 14             | EMP-3004    | Purser Rania Iskandar   | PUR       | DXB       | DXB               | 58             | 2026-12-20 08:00:00 | 2026-12-20 12:30:00 | MS 721        | CAI                     | FRA                  | BOTH               |
+| 15             | EMP-4001    | FA. Nourhan Adel        | FA        | CAI       | CAI               | 4              | 2026-12-12 08:00:00 | 2026-12-12 13:30:00 | MS 777        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 15             | EMP-4001    | FA. Nourhan Adel        | FA        | CAI       | CAI               | 23             | 2026-12-14 09:00:00 | 2026-12-14 14:00:00 | MS 799        | CAI                     | CDG                  | RETURN_MISMATCH    |
+| 15             | EMP-4001    | FA. Nourhan Adel        | FA        | CAI       | CAI               | 52             | 2026-12-18 22:00:00 | 2026-12-19 08:30:00 | MS 986        | JFK                     | CAI                  | DEPARTURE_MISMATCH |
+| 16             | EMP-4002    | FA. Mariam Samir        | FA        | CAI       | CAI               | 5              | 2026-12-12 08:00:00 | 2026-12-12 13:30:00 | MS 777        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 16             | EMP-4002    | FA. Mariam Samir        | FA        | CAI       | CAI               | 14             | 2026-12-13 10:00:00 | 2026-12-13 18:00:00 | MS 985        | LHR                     | JFK                  | BOTH               |
+| 16             | EMP-4002    | FA. Mariam Samir        | FA        | CAI       | CAI               | 24             | 2026-12-14 09:00:00 | 2026-12-14 14:00:00 | MS 799        | CAI                     | CDG                  | RETURN_MISMATCH    |
+| 16             | EMP-4002    | FA. Mariam Samir        | FA        | CAI       | CAI               | 36             | 2026-12-16 09:30:00 | 2026-12-16 13:00:00 | MS 755        | CAI                     | FCO                  | RETURN_MISMATCH    |
+| 16             | EMP-4002    | FA. Mariam Samir        | FA        | CAI       | CAI               | 57             | 2026-12-19 11:00:00 | 2026-12-19 14:30:00 | MS 665        | CAI                     | DXB                  | RETURN_MISMATCH    |
+| 16             | EMP-4002    | FA. Mariam Samir        | FA        | CAI       | CAI               | 62             | 2026-12-22 08:00:00 | 2026-12-22 13:30:00 | MS 777        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 16             | EMP-4002    | FA. Mariam Samir        | FA        | CAI       | CAI               | 67             | 2026-12-25 10:00:00 | 2026-12-25 13:30:00 | MS 912        | CAI                     | DXB                  | RETURN_MISMATCH    |
+| 17             | EMP-4003    | FA. Khaled Mostafa      | FA        | CAI       | CAI               | 32             | 2026-12-15 11:00:00 | 2026-12-15 13:30:00 | MS 731        | CAI                     | IST                  | RETURN_MISMATCH    |
+| 17             | EMP-4003    | FA. Khaled Mostafa      | FA        | CAI       | CAI               | 45             | 2026-12-17 07:00:00 | 2026-12-17 09:15:00 | MS 663        | CAI                     | JED                  | RETURN_MISMATCH    |
+| 17             | EMP-4003    | FA. Khaled Mostafa      | FA        | CAI       | CAI               | 71             | 2026-12-29 09:00:00 | 2026-12-29 14:00:00 | MS 800        | CAI                     | CDG                  | RETURN_MISMATCH    |
+| 18             | EMP-4004    | FA. Yasmin Fouad        | FA        | CAI       | CAI               | 11             | 2026-12-13 01:00:00 | 2026-12-13 06:30:00 | MS 985        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 18             | EMP-4004    | FA. Yasmin Fouad        | FA        | CAI       | CAI               | 29             | 2026-12-15 06:00:00 | 2026-12-15 08:15:00 | MS 661        | CAI                     | JED                  | RETURN_MISMATCH    |
+| 18             | EMP-4004    | FA. Yasmin Fouad        | FA        | CAI       | CAI               | 40             | 2026-12-16 14:00:00 | 2026-12-16 19:00:00 | MS 778        | LHR                     | CAI                  | DEPARTURE_MISMATCH |
+| 19             | EMP-4005    | FA. Amr El-Din          | FA        | CAI       | CAI               | 10             | 2026-12-13 01:00:00 | 2026-12-13 06:30:00 | MS 985        | CAI                     | LHR                  | RETURN_MISMATCH    |
+| 19             | EMP-4005    | FA. Amr El-Din          | FA        | CAI       | CAI               | 25             | 2026-12-14 16:00:00 | 2026-12-14 21:00:00 | MS 799        | CDG                     | CAI                  | DEPARTURE_MISMATCH |
+| 19             | EMP-4005    | FA. Amr El-Din          | FA        | CAI       | CAI               | 41             | 2026-12-16 14:00:00 | 2026-12-16 19:00:00 | MS 778        | LHR                     | CAI                  | DEPARTURE_MISMATCH |
+| 19             | EMP-4005    | FA. Amr El-Din          | FA        | CAI       | CAI               | 53             | 2026-12-18 22:00:00 | 2026-12-19 08:30:00 | MS 986        | JFK                     | CAI                  | DEPARTURE_MISMATCH |
+| 19             | EMP-4005    | FA. Amr El-Din          | FA        | CAI       | CAI               | 63             | 2026-12-22 08:00:00 | 2026-12-22 13:30:00 | MS 777        | CAI                     | LHR                  | RETURN_MISMATCH    |
++----------------+-------------+-------------------------+-----------+-----------+-------------------+----------------+---------------------+---------------------+---------------+-------------------------+----------------------+--------------------+
+
+--------------------------------------------------------------------------------
+EQ8 — CREW UTILIZATION BY RANK (R03 ANALYTICS)
+--------------------------------------------------------------------------------
+Rows returned: 9
+
++-----------+-----------------------------+-------------+------------------+--------------+------------------+--------------------+---------------------------+-----------------------+------------------+
+| rank_code | rank_name                   | active_crew | crew_with_duties | total_duties | total_duty_hours | avg_hours_per_duty | avg_hours_per_active_crew | total_leg_assignments | utilization_rank |
++-----------+-----------------------------+-------------+------------------+--------------+------------------+--------------------+---------------------------+-----------------------+------------------+
+| FA        | Flight Attendant            | 5           | 5                | 34           | 343.00           | 10.09              | 68.60                     | 22                    | 1                |
+| CPT       | Captain                     | 5           | 5                | 18           | 152.00           | 8.44               | 30.40                     | 18                    | 2                |
+| PUR       | Cabin Purser                | 4           | 4                | 17           | 142.00           | 8.35               | 35.50                     | 19                    | 3                |
+| FO        | First Officer               | 5           | 5                | 14           | 119.50           | 8.54               | 23.90                     | 16                    | 4                |
+| FAS       | Flight Attendant Supervisor | 0           | 0                | 0            | 0.00             | 0.00               | 0.00                      | 0                     | 5                |
+| SCC       | Senior Cabin Crew           | 0           | 0                | 0            | 0.00             | 0.00               | 0.00                      | 0                     | 5                |
+| SFA       | Senior Flight Attendant     | 0           | 0                | 0            | 0.00             | 0.00               | 0.00                      | 0                     | 5                |
+| SFO       | Senior First Officer        | 0           | 0                | 0            | 0.00             | 0.00               | 0.00                      | 0                     | 5                |
+| SO        | Second Officer              | 0           | 0                | 0            | 0.00             | 0.00               | 0.00                      | 0                     | 5                |
++-----------+-----------------------------+-------------+------------------+--------------+------------------+--------------------+---------------------------+-----------------------+------------------+
+
+--------------------------------------------------------------------------------
+EQ9 — FLAGGED ASSIGNMENT EXCEPTION QUEUE WITH ABSENCE EVIDENCE (R08, R10)
+--------------------------------------------------------------------------------
+Rows returned: 1
+
++-------------------+-------------------+--------+-----------+---------+------------+---------------------+------------+---------------+----------------+-------------+------------------+----------------+---------------------+---------------------+-------------------------+--------------------------+---------------------+---------------------+
+| leg_assignment_id | assignment_status | leg_id | flight_no | leg_seq | route      | sched_dep_utc       | leg_status | position_code | crew_member_id | employee_no | crew_name        | duty_period_id | duty_report_utc     | duty_release_utc    | overlapping_absence_ref | overlapping_absence_type | absence_start_utc   | absence_end_utc     |
++-------------------+-------------------+--------+-----------+---------+------------+---------------------+------------+---------------+----------------+-------------+------------------+----------------+---------------------+---------------------+-------------------------+--------------------------+---------------------+---------------------+
+| 27                | FLAGGED           | 6      | MS 799    | 1       | CAI -> CDG | 2026-12-14 09:00:00 | PUBLISHED  | FA            | 15             | EMP-4001    | FA. Nourhan Adel | 23             | 2026-12-14 07:30:00 | 2026-12-14 22:00:00 | ABS-2026-001            | SICK                     | 2026-12-14 00:00:00 | 2026-12-15 23:59:00 |
++-------------------+-------------------+--------+-----------+---------+------------+---------------------+------------+---------------+----------------+-------------+------------------+----------------+---------------------+---------------------+-------------------------+--------------------------+---------------------+---------------------+
+
+================================================================================
+END OF QUERY RESULTS — 9 of 9 queries executed successfully with zero errors.
+================================================================================

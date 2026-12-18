@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1880" height="1420" viewBox="0 0 1880 1420" role="img" aria-labelledby="t d">
+<title id="t">Rest-Window and Qualification Expiry Interval Logic</title>
+<desc id="d">Half-open interval arithmetic for 12-hour rest windows, overlap detection, and qualification validity covering full flight legs inside a 30-day expiry alert window.</desc>
+<defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803D" />
+    </marker>
+  </defs>
+<rect x="0" y="0" width="1880" height="1420" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5" />
+<rect x="0" y="0" width="1880" height="74" rx="0" fill="#334155" stroke="#334155" stroke-width="0" /><text x="30" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="start">Rest-Window &amp; Qualification Expiry Interval Logic</text><text x="30" y="56" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="normal" fill="#CBD5E1" text-anchor="start">R02 REST WINDOW  •  [start, end) OVERLAP SEMANTICS  •  R04 CREDENTIAL VALIDITY &amp; 30-DAY EXPIRY ALERT  •  SEED EVIDENCE</text>
+<rect x="34" y="96" width="1812" height="350" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.5" />
+<rect x="34" y="96" width="1812" height="38" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.5" />
+<line x1="34" y1="134" x2="1846" y2="134" stroke="#334155" stroke-width="1.5" />
+<text x="50" y="121" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#334155" text-anchor="start">1 — Rest Window Logic (R02):  gap = next report / leg departure - prior duty release  &gt;=  12h (43 200 s)</text>
+<text x="50" y="432" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#64748B" text-anchor="start">Boundary: exactly 12h00m (43 200 s) PASSES; 11h59m (43 140 s) FAILS.</text>
+<text x="50" y="168" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#15803D" text-anchor="start">PASS  •  Crew 6 (FO) before Leg 3 — 19.50h rest</text>
+<line x1="284" y1="226" x2="1786" y2="226" stroke="#334155" stroke-width="1.5" />
+<line x1="284.0" y1="221" x2="284.0" y2="231" stroke="#334155" stroke-width="1" />
+<text x="284.0" y="245" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">00:00</text>
+<line x1="434.20000000000005" y1="221" x2="434.20000000000005" y2="231" stroke="#334155" stroke-width="1" />
+<text x="434.20000000000005" y="245" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">03:00</text>
+<line x1="584.4000000000001" y1="221" x2="584.4000000000001" y2="231" stroke="#334155" stroke-width="1" />
+<text x="584.4000000000001" y="245" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">06:00</text>
+<line x1="734.5999999999999" y1="221" x2="734.5999999999999" y2="231" stroke="#334155" stroke-width="1" />
+<text x="734.5999999999999" y="245" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">09:00</text>
+<line x1="884.8000000000001" y1="221" x2="884.8000000000001" y2="231" stroke="#334155" stroke-width="1" />
+<text x="884.8000000000001" y="245" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">12:00</text>
+<line x1="1035.0" y1="221" x2="1035.0" y2="231" stroke="#334155" stroke-width="1" />
+<text x="1035.0" y="245" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">15:00</text>
+<line x1="1185.1999999999998" y1="221" x2="1185.1999999999998" y2="231" stroke="#334155" stroke-width="1" />
+<text x="1185.1999999999998" y="245" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">18:00</text>
+<line x1="1335.3999999999999" y1="221" x2="1335.3999999999999" y2="231" stroke="#334155" stroke-width="1" />
+<text x="1335.3999999999999" y="245" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">21:00</text>
+<line x1="1485.6000000000001" y1="221" x2="1485.6000000000001" y2="231" stroke="#334155" stroke-width="1" />
+<text x="1485.6000000000001" y="245" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">24:00</text>
+<line x1="1635.8" y1="221" x2="1635.8" y2="231" stroke="#334155" stroke-width="1" />
+<text x="1635.8" y="245" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">27:00</text>
+<line x1="1786.0" y1="221" x2="1786.0" y2="231" stroke="#334155" stroke-width="1" />
+<text x="1786.0" y="245" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">30:00</text>
+<rect x="309.0333333333333" y="168" width="400.5333333333333" height="30" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8" />
+<text x="509.29999999999995" y="187" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563EB" text-anchor="middle">Duty 2 [06:30, 14:30)</text>
+<rect x="709.5666666666666" y="168" width="600.8000000000002" height="30" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="1.4" stroke-dasharray="6 4" />
+<text x="1009.9666666666667" y="187" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#B45309" text-anchor="middle">Minimum rest 12h [14:30, 02:30)</text>
+<line x1="1685.8666666666668" y1="156" x2="1685.8666666666668" y2="260" stroke="#15803D" stroke-width="2" />
+<text x="1685.8666666666668" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#15803D" text-anchor="middle">Leg 3 sched dep 2026-12-13 10:00 UTC</text>
+<line x1="709.5666666666666" y1="270" x2="1685.8666666666668" y2="270" stroke="#15803D" stroke-width="2" marker-start="url(#arrowGreen)" marker-end="url(#arrowGreen)" />
+<text x="1197.7166666666667" y="287" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#15803D" text-anchor="middle">gap = 19.50h  &gt;=  12h  -&gt;  PASS (crew 6, crew 8 included in MQ1)</text>
+<text x="50" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#B91C1C" text-anchor="start">FAIL  •  Crew 7 (FO) before Leg 3 — 2.50h rest</text>
+<line x1="284" y1="388" x2="1786" y2="388" stroke="#334155" stroke-width="1.5" />
+<line x1="284.0" y1="383" x2="284.0" y2="393" stroke="#334155" stroke-width="1" />
+<text x="284.0" y="406" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">00:00</text>
+<line x1="605.8571428571429" y1="383" x2="605.8571428571429" y2="393" stroke="#334155" stroke-width="1" />
+<text x="605.8571428571429" y="406" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">03:00</text>
+<line x1="927.7142857142857" y1="383" x2="927.7142857142857" y2="393" stroke="#334155" stroke-width="1" />
+<text x="927.7142857142857" y="406" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">06:00</text>
+<line x1="1249.5714285714287" y1="383" x2="1249.5714285714287" y2="393" stroke="#334155" stroke-width="1" />
+<text x="1249.5714285714287" y="406" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">09:00</text>
+<line x1="1571.4285714285713" y1="383" x2="1571.4285714285713" y2="393" stroke="#334155" stroke-width="1" />
+<text x="1571.4285714285713" y="406" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">12:00</text>
+<rect x="444.92857142857144" y="344" width="858.2857142857143" height="26" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8" />
+<text x="874.0714285714287" y="361" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563EB" text-anchor="middle">Duty 8 [23:30, 07:30)</text>
+<line x1="1571.4285714285713" y1="320" x2="1571.4285714285713" y2="416" stroke="#B91C1C" stroke-width="2" />
+<text x="1571.4285714285713" y="314" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#B91C1C" text-anchor="middle">Leg 3 sched dep 10:00 UTC</text>
+<line x1="1303.2142857142858" y1="422" x2="1571.4285714285713" y2="422" stroke="#B91C1C" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+<text x="1437.3214285714284" y="439" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">gap = 2.50h  &lt;  12h  -&gt;  FAIL (excluded from MQ1)</text>
+<rect x="34" y="462" width="1812" height="330" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.5" />
+<rect x="34" y="462" width="1812" height="38" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.5" />
+<line x1="34" y1="500" x2="1846" y2="500" stroke="#334155" stroke-width="1.5" />
+<text x="50" y="487" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#334155" text-anchor="start">2 — Half-Open Interval [start, end) Semantics:  overlap = tstzrange(A) &amp;&amp; tstzrange(B);  touching endpoints (end_A = start_B) are legal</text>
+<text x="74" y="530" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#64748B" text-anchor="start">● inclusive start (&gt;= start_ts)      ○ exclusive end (&lt; end_ts)      overlap  &lt;=&gt;  A.start &lt; B.end  AND  B.start &lt; A.end</text>
+<text x="288" y="579" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#2563EB" text-anchor="end">Duty A  [06:00, 14:30)</text>
+<rect x="454" y="560" width="180.0" height="28" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8" />
+<circle cx="454" cy="574" r="4.5" fill="#2563EB" />
+<circle cx="634.0" cy="574" r="4.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" />
+<text x="646.0" y="578" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2563EB" text-anchor="start">start inclusive, end exclusive</text>
+<text x="288" y="639" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#15803D" text-anchor="end">Duty B  [14:30, 22:00)</text>
+<rect x="634.0" y="620" width="360.0" height="28" rx="8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8" />
+<circle cx="634.0" cy="634" r="4.5" fill="#15803D" />
+<circle cx="994.0" cy="634" r="4.5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8" />
+<text x="1006.0" y="638" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#15803D" text-anchor="start">touching endpoints -&gt; NO overlap (legal)</text>
+<text x="288" y="699" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#B91C1C" text-anchor="end">Retimed [10:00, 18:00)</text>
+<rect x="506.5" y="680" width="307.5" height="28" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.8" />
+<circle cx="506.5" cy="694" r="4.5" fill="#B91C1C" />
+<circle cx="814.0" cy="694" r="4.5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.8" />
+<text x="826.0" y="698" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#B91C1C" text-anchor="start">overlaps A and B -&gt; blocked by GiST EXCLUDE</text>
+<rect x="1154" y="517" width="700" height="30" rx="4" fill="#334155" stroke="#334155" stroke-width="0" />
+<text x="1164" y="538" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#FFFFFF" text-anchor="start">Rule / mechanism</text>
+<text x="1394" y="538" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#FFFFFF" text-anchor="start">Object / query</text>
+<text x="1644" y="538" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#FFFFFF" text-anchor="start">Behavior</text>
+<text x="1164" y="576" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#2563EB" text-anchor="start">R02 physical overlap</text>
+<text x="1394" y="576" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">ex_duty_periods_no_overlap (GiST)</text>
+<text x="1644" y="576" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">Hard reject (23P01)</text>
+<rect x="1154" y="593" width="700" height="32" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1164" y="614" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#2563EB" text-anchor="start">R02 rest &gt;= 12h</text>
+<text x="1394" y="614" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">fn_check_duty_rest_gap + MQ1/EQ5</text>
+<text x="1644" y="614" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">Policy check / exclusion</text>
+<text x="1164" y="652" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#2563EB" text-anchor="start">R06 leg inside duty</text>
+<text x="1394" y="652" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">trg_leg_assignments_duty_window</text>
+<text x="1644" y="652" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">Hard reject (23514)</text>
+<rect x="1154" y="669" width="700" height="32" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1164" y="690" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#2563EB" text-anchor="start">R08 absence overlap</text>
+<text x="1394" y="690" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">trg_absences_flag_future_assignments</text>
+<text x="1644" y="690" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">Save + FLAGGED; EQ5/EQ9</text>
+<text x="1164" y="728" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#2563EB" text-anchor="start">R10 schedule / rating</text>
+<text x="1394" y="728" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">3 AFTER auto-flagging triggers</text>
+<text x="1644" y="728" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">Save + FLAGGED; EQ9</text>
+<rect x="34" y="808" width="1812" height="510" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.5" />
+<rect x="34" y="808" width="1812" height="38" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.5" />
+<line x1="34" y1="846" x2="1846" y2="846" stroke="#334155" stroke-width="1.5" />
+<text x="50" y="833" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#334155" text-anchor="start">3 — Qualification Validity &amp; 30-Day Expiry Window (R04 / MQ3): full-leg coverage + alert window (as_of_date, as_of_date + 30]</text>
+<line x1="244" y1="1042.0" x2="1806" y2="1042.0" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+<line x1="284.0" y1="1036.0" x2="284.0" y2="1048.0" stroke="#334155" stroke-width="1.2" />
+<text x="284.0" y="1064.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">Dec 10</text>
+<line x1="409.16666666666663" y1="1036.0" x2="409.16666666666663" y2="1048.0" stroke="#334155" stroke-width="1.2" />
+<text x="409.16666666666663" y="1064.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">Dec 12</text>
+<line x1="596.9166666666667" y1="1036.0" x2="596.9166666666667" y2="1048.0" stroke="#334155" stroke-width="1.2" />
+<text x="596.9166666666667" y="1064.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">Dec 15</text>
+<line x1="784.6666666666666" y1="1036.0" x2="784.6666666666666" y2="1048.0" stroke="#334155" stroke-width="1.2" />
+<text x="784.6666666666666" y="1064.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">Dec 18</text>
+<line x1="909.8333333333334" y1="1036.0" x2="909.8333333333334" y2="1048.0" stroke="#334155" stroke-width="1.2" />
+<text x="909.8333333333334" y="1064.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">Dec 20</text>
+<line x1="1035.0" y1="1036.0" x2="1035.0" y2="1048.0" stroke="#334155" stroke-width="1.2" />
+<text x="1035.0" y="1064.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">Dec 22</text>
+<line x1="1222.75" y1="1036.0" x2="1222.75" y2="1048.0" stroke="#334155" stroke-width="1.2" />
+<text x="1222.75" y="1064.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">Dec 25</text>
+<line x1="1410.5" y1="1036.0" x2="1410.5" y2="1048.0" stroke="#334155" stroke-width="1.2" />
+<text x="1410.5" y="1064.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">Dec 28</text>
+<line x1="1473.0833333333333" y1="1036.0" x2="1473.0833333333333" y2="1048.0" stroke="#334155" stroke-width="1.2" />
+<text x="1473.0833333333333" y="1064.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">Dec 29</text>
+<line x1="1660.8333333333333" y1="1036.0" x2="1660.8333333333333" y2="1048.0" stroke="#334155" stroke-width="1.2" />
+<text x="1660.8333333333333" y="1064.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#64748B" text-anchor="middle">Jan 01</text>
+<rect x="409.16666666666663" y="998.0" width="1314.25" height="30" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="1.4" stroke-dasharray="6 4" />
+<text x="1066.2916666666665" y="1018.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#B45309" text-anchor="middle">30-day expiry alert window  (as_of_date, as_of_date + 30]  -&gt;  up to 2027-01-11</text>
+<line x1="409.16666666666663" y1="966.0" x2="409.16666666666663" y2="1078.0" stroke="#2563EB" stroke-width="2" />
+<text x="409.16666666666663" y="960.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563EB" text-anchor="middle">as_of_date = 2026-12-12</text>
+<circle cx="784.6666666666666" cy="1042.0" r="6" fill="#B91C1C" />
+<line x1="784.6666666666666" y1="1034.0" x2="784.6666666666666" y2="988.0" stroke="#B91C1C" stroke-width="1.2" stroke-dasharray="3 3" />
+<circle cx="909.8333333333334" cy="1042.0" r="6" fill="#B91C1C" />
+<line x1="909.8333333333334" y1="1034.0" x2="909.8333333333334" y2="988.0" stroke="#B91C1C" stroke-width="1.2" stroke-dasharray="3 3" />
+<circle cx="1410.5" cy="1042.0" r="6" fill="#B45309" />
+<line x1="1410.5" y1="1034.0" x2="1410.5" y2="988.0" stroke="#B45309" stroke-width="1.2" stroke-dasharray="3 3" />
+<polygon points="1035.0,1052.0 1029.0,1064.0 1041.0,1064.0" fill="#B91C1C" />
+<text x="1035.0" y="1080.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#B91C1C" text-anchor="middle">Leg 17</text>
+<polygon points="1222.75,1052.0 1216.75,1064.0 1228.75,1064.0" fill="#B91C1C" />
+<text x="1222.75" y="1080.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#B91C1C" text-anchor="middle">Leg 18</text>
+<polygon points="1473.0833333333333,1052.0 1467.0833333333333,1064.0 1479.0833333333333,1064.0" fill="#B45309" />
+<text x="1473.0833333333333" y="1080.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#B45309" text-anchor="middle">Leg 19</text>
+<text x="74" y="878" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#334155" text-anchor="start">Validity rule (full-leg coverage):</text>
+<text x="74" y="898" font-family="Segoe UI, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#2563EB" text-anchor="start">issue_date &lt;= leg dep UTC date  AND  expiry_date &gt;= leg arr UTC date</text>
+<text x="74" y="918" font-family="Segoe UI, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#B91C1C" text-anchor="start">MQ3 violation: leg sched_dep UTC date &gt; expiry_date (credential expires within 30 days)</text>
+<text x="74" y="938" font-family="Segoe UI, Arial, sans-serif" font-size="11.3" font-weight="normal" fill="#64748B" text-anchor="start">Boundary: expiry_date = leg arr UTC date still covers the leg (full-leg convention).</text>
+<rect x="794" y="1104.0" width="1020" height="42" rx="8" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.6" />
+<rect x="794" y="1104.0" width="6" height="42" rx="3" fill="#B91C1C" />
+<text x="812" y="1122.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#B91C1C" text-anchor="start">Crew 2  •  MED-CL1  •  expires 2026-12-18</text>
+<text x="812" y="1138.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">Leg 17 (CAI -&gt; LHR) on 2026-12-22  •  +4 days past expiry  •  issuer ref MED-002</text>
+<rect x="794" y="1156.0" width="1020" height="42" rx="8" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.6" />
+<rect x="794" y="1156.0" width="6" height="42" rx="3" fill="#B91C1C" />
+<text x="812" y="1174.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#B91C1C" text-anchor="start">Crew 6  •  TR-B77W  •  expires 2026-12-20</text>
+<text x="812" y="1190.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">Leg 18 (CAI -&gt; DXB) on 2026-12-25  •  +5 days past expiry  •  issuer ref CERT-009</text>
+<rect x="794" y="1208.0" width="1020" height="42" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6" />
+<rect x="794" y="1208.0" width="6" height="42" rx="3" fill="#B45309" />
+<text x="812" y="1226.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#B45309" text-anchor="start">Crew 17  •  SEP-GEN  •  expires 2026-12-28</text>
+<text x="812" y="1242.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#334155" text-anchor="start">Leg 19 (CAI -&gt; CDG) on 2026-12-29  •  +1 day past expiry  •  issuer ref SEP-007</text>
+<text x="74" y="1302" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748B" text-anchor="start">Revocation history (Q9): REVOKED credentials are excluded from ACTIVE coverage; crew 19 LANG-FR revoked 2026-12-01 is retained for audit only.</text>
+<line x1="24" y1="1464.0" x2="1856" y2="1464.0" stroke="#CBD5E1" stroke-width="1" /><text x="24" y="1404" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748B" text-anchor="start">Legal to Fly — Airline Crew Rostering DB  |  Prepared by Youssef Eid Helal (ID: 931250648) — SQL Query Engineering &amp; Compliance Validation Lead  |  Day 9 (11 Dec 2026)</text>
+</svg>
