@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="700" viewBox="0 0 1800 700" role="img" aria-labelledby="title desc">
+  <title id="title">Legal to Fly — Executive Presentation &amp; Defense Walkthrough Map</title>
+  <desc id="desc">Eight-step presentation path with time budget, speaker, talking points and evidence files for the 19 December 2026 final defense.</desc>
+  <defs>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 25px; font-weight: 700; fill: #334155; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; fill: #334155; }
+      .card { fill: #F8FAFC; stroke: #334155; stroke-width: 1.6; }
+      .cardhl { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1.8; }
+      .num { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #FFFFFF; }
+      .step { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #334155; }
+      .meta { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #2563EB; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #334155; }
+      .file { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #334155; }
+      .foot { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #334155; }
+      .flow { stroke: #334155; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .numcircle { fill: #2563EB; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1800" height="700"/>
+  <text class="title" x="900" y="42" text-anchor="middle">Executive Presentation &amp; Defense Walkthrough Map</text>
+  <text class="subtitle" x="900" y="64" text-anchor="middle">Legal to Fly: Airline Crew Rostering · 19 December 2026 · Total budget ≈ 33 minutes including surprise change + oral Q&amp;A · Mostafa Makkawy Mohamed (931250616)</text>
+
+  <!-- ROW 1 -->
+  <!-- 1 -->
+  <rect class="cardhl" x="55" y="96" width="400" height="182" rx="10"/>
+  <circle class="numcircle" cx="82" cy="122" r="15"/>
+  <text class="num" x="82" y="127" text-anchor="middle">1</text>
+  <text class="step" x="106" y="127">Open &amp; frame the problem</text>
+  <text class="meta" x="70" y="150">2 min · Youssef Mohamed (Requirements)</text>
+  <text class="body" x="70" y="172">• Airline must staff every leg with legal, rested crew.</text>
+  <text class="body" x="70" y="190">• 4 deliverables: solution doc, DDL, problems log, queries.</text>
+  <text class="body" x="70" y="208">• Scope: one airline, one operating month (Dec 2026).</text>
+  <text class="file" x="70" y="232">requirements_analysis.md · rule_enforcement_matrix.svg</text>
+  <text class="body" x="70" y="254">Proof point: R01–R10 rules mapped to enforcement layers.</text>
+
+  <path class="flow" d="M 455 187 L 480 187"/>
+
+  <!-- 2 -->
+  <rect class="card" x="485" y="96" width="400" height="182" rx="10"/>
+  <circle class="numcircle" cx="512" cy="122" r="15"/>
+  <text class="num" x="512" y="127" text-anchor="middle">2</text>
+  <text class="step" x="536" y="127">Conceptual E-R &amp; 3NF proofs</text>
+  <text class="meta" x="500" y="150">4 min · Saeed (Conceptual &amp; Normalization)</text>
+  <text class="body" x="500" y="172">• 16 entities + 1 associative table (rank-position M:N).</text>
+  <text class="body" x="500" y="190">• Two raw forms: roster sheet + qualification matrix.</text>
+  <text class="body" x="500" y="208">• UNF → 1NF → 2NF → 3NF, lossless join shown.</text>
+  <text class="file" x="500" y="232">er_conceptual.svg · normalization_transformation.svg</text>
+  <text class="body" x="500" y="254">Proof point: weak entities duty_periods, swap_items resolved.</text>
+
+  <path class="flow" d="M 885 187 L 910 187"/>
+
+  <!-- 3 -->
+  <rect class="card" x="915" y="96" width="400" height="182" rx="10"/>
+  <circle class="numcircle" cx="942" cy="122" r="15"/>
+  <text class="num" x="942" y="127" text-anchor="middle">3</text>
+  <text class="step" x="966" y="127">Logical schema &amp; keys</text>
+  <text class="meta" x="930" y="150">3 min · Shehab (Schema &amp; DDL)</text>
+  <text class="body" x="930" y="172">• 17 tables in strict 3NF, 21 FKs (16 RESTRICT, 5 CASCADE).</text>
+  <text class="body" x="930" y="190">• Natural UNIQUE keys + composite PK on eligibility table.</text>
+  <text class="body" x="930" y="208">• No duplicated crew_member_id / flight_leg_id in assignments.</text>
+  <text class="file" x="930" y="232">logical_relational_schema.md · relational_schema.svg</text>
+  <text class="body" x="930" y="254">Proof point: every determinant is a candidate key.</text>
+
+  <path class="flow" d="M 1315 187 L 1340 187"/>
+
+  <!-- 4 -->
+  <rect class="card" x="1345" y="96" width="400" height="182" rx="10"/>
+  <circle class="numcircle" cx="1372" cy="122" r="15"/>
+  <text class="num" x="1372" y="127" text-anchor="middle">4</text>
+  <text class="step" x="1396" y="127">Physical DDL &amp; protection layers</text>
+  <text class="meta" x="1360" y="150">4 min · Shehab — live run of 01_schema.sql</text>
+  <text class="body" x="1360" y="172">• 4 layers: DDL · triggers · validators · compliance queries.</text>
+  <text class="body" x="1360" y="190">• 41 CHECKs, 1 GiST EXCLUDE, 8 triggers, 2 functions.</text>
+  <text class="body" x="1360" y="208">• Hard-block impossible facts; flag policy violations.</text>
+  <text class="file" x="1360" y="232">constraint_trigger_architecture.svg</text>
+  <text class="body" x="1360" y="254">Proof point: T09 and T12 prove overlap and double-booking block.</text>
+
+  <!-- connector row1 -> row2 -->
+  <path class="flow" d="M 1545 278 L 1545 306 L 255 306 L 255 336"/>
+
+  <!-- ROW 2 (cards at y=340) -->
+  <!-- 5 -->
+  <rect class="card" x="55" y="340" width="400" height="182" rx="10"/>
+  <circle class="numcircle" cx="82" cy="366" r="15"/>
+  <text class="num" x="82" y="371" text-anchor="middle">5</text>
+  <text class="step" x="106" y="371">Seed data &amp; boundary cases</text>
+  <text class="meta" x="70" y="394">3 min · Ahmed (Seed &amp; Edge Cases)</text>
+  <text class="body" x="70" y="416">• 15+ rows per core table; 17 tables seeded, idempotent.</text>
+  <text class="body" x="70" y="434">• FLAGGED id 27 (sick call), chained swaps v1→v2→v3.</text>
+  <text class="body" x="70" y="452">• 2.50h rest case, 3 expiring credentials, 15 open-slot rows.</text>
+  <text class="file" x="70" y="476">02_seed_data.sql · Test Data Dependency DAG</text>
+  <text class="body" x="70" y="498">Proof point: triggers ran on seed; 75 ACTIVE / 1 FLAGGED / 2 SUPERSEDED.</text>
+
+  <path class="flow" d="M 455 431 L 480 431"/>
+
+  <!-- 6 -->
+  <rect class="card" x="485" y="340" width="400" height="182" rx="10"/>
+  <circle class="numcircle" cx="512" cy="366" r="15"/>
+  <text class="num" x="512" y="371" text-anchor="middle">6</text>
+  <text class="step" x="536" y="371">Compliance queries &amp; results</text>
+  <text class="meta" x="500" y="394">4 min · Youssef Eid (SQL Queries)</text>
+  <text class="body" x="500" y="416">• MQ1 = 3 candidates for Leg 3 (B77W, ≥ 12h rest).</text>
+  <text class="body" x="500" y="434">• MQ2 = 15 (leg, position) rows, 17 open slots, 8 legs.</text>
+  <text class="body" x="500" y="452">• MQ3 = 3 expiry alerts; EQ4–EQ9 cover hours, sick, swaps, base.</text>
+  <text class="file" x="500" y="476">03_queries.sql · outputs/query_results.txt</text>
+  <text class="body" x="500" y="498">Proof point: query output is deterministic on re-run.</text>
+
+  <path class="flow" d="M 885 431 L 910 431"/>
+
+  <!-- 7 -->
+  <rect class="cardhl" x="915" y="340" width="400" height="182" rx="10"/>
+  <circle class="numcircle" cx="942" cy="366" r="15"/>
+  <text class="num" x="942" y="371" text-anchor="middle">7</text>
+  <text class="step" x="966" y="371">Problems log &amp; E2E verification</text>
+  <text class="meta" x="930" y="394">3 min · Mostafa (Docs &amp; Defense)</text>
+  <text class="body" x="930" y="416">• P1–P7: M:N drawing, cross-table unique, hard-reject, swaps,</text>
+  <text class="body" x="930" y="434">  schema drift, RESTRICT SQLSTATE, MQ2/MQ3 state filters.</text>
+  <text class="body" x="930" y="452">• Pipeline from empty DB: schema, seed, queries, tests → all pass.</text>
+  <text class="file" x="930" y="476">problems_faced_log.md · outputs/e2e_reproduction_log.txt</text>
+  <text class="body" x="930" y="498">Proof point: DDL suite T01–T24 + edge suite pass and roll back.</text>
+
+  <path class="flow" d="M 1315 431 L 1340 431"/>
+
+  <!-- 8 -->
+  <rect class="cardhl" x="1345" y="340" width="400" height="182" rx="10"/>
+  <circle class="numcircle" cx="1372" cy="366" r="15"/>
+  <text class="num" x="1372" y="371" text-anchor="middle">8</text>
+  <text class="step" x="1396" y="371">Surprise change &amp; oral Q&amp;A</text>
+  <text class="meta" x="1360" y="394">10 min · All 6 members</text>
+  <text class="body" x="1360" y="416">• Use impact matrix for CR-1..CR-5 (pages A/B/C/D/E).</text>
+  <text class="body" x="1360" y="434">• 4-step answer: rule → tables → safe DDL → affected query.</text>
+  <text class="body" x="1360" y="452">• Each member answers on own module + integrated schema.</text>
+  <text class="file" x="1360" y="476">surprise_business_rule_impact_matrix.svg</text>
+  <text class="body" x="1360" y="498">Proof point: run the ALTER live; show 9 queries still return rows.</text>
+
+  <!-- footer -->
+  <rect class="card" x="55" y="548" width="1690" height="60" rx="10"/>
+  <text class="foot" x="75" y="570"><tspan font-weight="700" fill="#2563EB">Golden rules during the defense:</tspan>   One speaker per module; hand over with one sentence.   Show files from the local repo on the machine — zero hostage policy.   Re-run the pipeline live if asked: 01_schema → 02_seed → 03_queries → tests.</text>
+  <text class="foot" x="75" y="592"><tspan font-weight="700" fill="#2563EB">Time control:</tspan>   Part 1 (steps 1–4) ≈ 13 min · Part 2 (steps 5–7) ≈ 10 min · Part 3 (step 8) ≈ 10 min + questions.   If time is short, merge steps 3 and 4.   Never skip step 7: it proves the full stack works.</text>
+
+  <!-- legend -->
+  <rect class="cardhl" x="55" y="628" width="20" height="14" rx="3"/>
+  <text class="foot" x="83" y="640">Presented by Mostafa (defense lead)</text>
+  <rect class="card" x="360" y="628" width="20" height="14" rx="3"/>
+  <text class="foot" x="388" y="640">Module owner presents</text>
+  <circle class="numcircle" cx="620" cy="635" r="8"/>
+  <text class="foot" x="636" y="640">Step order — follow left to right, then next row</text>
+</svg>

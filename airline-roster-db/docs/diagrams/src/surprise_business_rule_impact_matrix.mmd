@@ -1,0 +1,19 @@
+%% Legal to Fly — Surprise Business Rule Impact Matrix (Dec 19 Defense)
+%% Author: Mostafa Makkawy Mohamed (931250616) — Documentation & Defense Lead
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i surprise_business_rule_impact_matrix.mmd -o ../surprise_business_rule_impact_matrix.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","lineColor":"#334155","primaryTextColor":"#334155","clusterBkg":"#F8FAFC","clusterBorder":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+flowchart TB
+  accTitle: Surprise Business Rule Impact Matrix
+  accDescr: Matrix of five surprise change requests with affected tables, DDL actions, trigger and function updates, downstream query impact, and defense risk level.
+  Q["Evaluator injects a surprise change<br/>(Dec 19, 2026 oral defense)"]
+  Q --> R1["Q4: Reserve / standby shifts count toward duty"]
+  Q --> R2["Scenario B: Aircraft sub-type cross-qualification"]
+  Q --> R3["Q2: International / long-haul rest differentials"]
+  Q --> R4["Q11: Route cabin language coverage matrix"]
+  Q --> R5["Q5–Q6: Multi-day pairing home-base rule"]
+  R1 --> M1["CR-1 · HIGH: NEW duty_types; ALTER duty_periods; GiST EXCLUDE unchanged; MQ1 + EQ4 updated"]
+  R2 --> M2["CR-2 · HIGH: NEW aircraft_type_cross_qualifications; update R04 fn + R10 trigger; MQ1 + MQ3 updated"]
+  R3 --> M3["CR-3 · MEDIUM: ALTER airports country_code; NEW rest_policies; fn_check_duty_rest_gap + MQ1 updated"]
+  R4 --> M4["CR-4 · LOW: NEW leg_language_requirements; crew_qualifications.proficiency_level already exists"]
+  R5 --> M5["CR-5 · MEDIUM: NEW pairings; nullable pairing_id on duty_periods; EQ7 rewritten per pairing"]
+  style Q fill:#EFF6FF,stroke:#2563EB

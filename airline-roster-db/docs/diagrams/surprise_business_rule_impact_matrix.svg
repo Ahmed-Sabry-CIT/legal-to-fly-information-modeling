@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="900" viewBox="0 0 1900 900" role="img" aria-labelledby="title desc">
+  <title id="title">Legal to Fly — Surprise Business Rule Impact Matrix (Dec 19 Defense)</title>
+  <desc id="desc">Impact matrix for five surprise change requests: CR-1 reserve shifts, CR-2 aircraft sub-type cross-qualifications, CR-3 international rest differentials, CR-4 route language matrix, CR-5 multi-day pairing home base. Columns: evaluator prompt, affected tables, live DDL actions, trigger/function propagation, downstream queries, risk and key answer.</desc>
+  <defs>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 25px; font-weight: 700; fill: #334155; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; fill: #334155; }
+      .hdr { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #FFFFFF; }
+      .cr { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #2563EB; }
+      .cell { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #334155; }
+      .cellb { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #334155; }
+      .row { fill: #F8FAFC; stroke: #334155; stroke-width: 1.2; }
+      .rowalt { fill: #FFFFFF; stroke: #334155; stroke-width: 1.2; }
+      .head { fill: #334155; stroke: #334155; stroke-width: 1.2; }
+      .risk-h { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1.5; }
+      .risk-m { fill: #F8FAFC; stroke: #334155; stroke-width: 1.5; }
+      .risk-l { fill: #FFFFFF; stroke: #334155; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .foot { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #334155; }
+      .tag { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #2563EB; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1900" height="900"/>
+  <text class="title" x="950" y="42" text-anchor="middle">Surprise Business Rule Impact Matrix — Live Defense Playbook</text>
+  <text class="subtitle" x="950" y="64" text-anchor="middle">Legal to Fly: Airline Crew Rostering · Oral Defense 19 December 2026 · Mostafa Makkawy Mohamed (931250616)</text>
+
+  <!-- column headers -->
+  <rect class="head" x="20" y="86" width="980" height="34" rx="0"/>
+  <rect class="head" x="1000" y="86" width="880" height="34" rx="0"/>
+  <text class="hdr" x="36" y="108">COLUMN GROUP A — CHANGE REQUEST → AFFECTED TABLES → LIVE DDL ACTIONS</text>
+
+  <rect class="head" x="30" y="130" width="250" height="46" rx="0"/>
+  <rect class="head" x="280" y="130" width="270" height="46" rx="0"/>
+  <rect class="head" x="550" y="130" width="450" height="46" rx="0"/>
+  <rect class="head" x="1010" y="130" width="300" height="46" rx="0"/>
+  <rect class="head" x="1310" y="130" width="280" height="46" rx="0"/>
+  <rect class="head" x="1590" y="130" width="290" height="46" rx="0"/>
+  <text class="hdr" x="46" y="150">Evaluator prompt</text>
+  <text class="hdr" x="46" y="166">(client question)</text>
+  <text class="hdr" x="296" y="150">Affected tables</text>
+  <text class="hdr" x="296" y="166">existing · new (3NF)</text>
+  <text class="hdr" x="566" y="150">Live DDL actions (safe on populated DB)</text>
+  <text class="hdr" x="566" y="166">ALTER / CREATE / CHECK / FK</text>
+  <text class="hdr" x="1026" y="150">Trigger &amp; function propagation</text>
+  <text class="hdr" x="1026" y="166">what changes, what stays intact</text>
+  <text class="hdr" x="1326" y="150">Downstream query impact</text>
+  <text class="hdr" x="1326" y="166">03_queries.sql modules</text>
+  <text class="hdr" x="1606" y="150">Risk &amp; first answer</text>
+  <text class="hdr" x="1606" y="166">defense priority</text>
+
+  <!-- ROW CR-1 -->
+  <rect class="row" x="30" y="176" width="250" height="128"/>
+  <rect class="row" x="280" y="176" width="270" height="128"/>
+  <rect class="row" x="550" y="176" width="450" height="128"/>
+  <rect class="row" x="1010" y="176" width="300" height="128"/>
+  <rect class="row" x="1310" y="176" width="280" height="128"/>
+  <rect class="risk-h" x="1590" y="176" width="290" height="128"/>
+  <text class="cr" x="44" y="198">CR-1 · Reserve / standby shifts</text>
+  <text class="cell" x="44" y="218">Q4: Airport Standby (ASB)</text>
+  <text class="cell" x="44" y="234">and Home Reserve (RES)</text>
+  <text class="cell" x="44" y="250">count toward duty hours</text>
+  <text class="cell" x="44" y="266">and block overlaps</text>
+  <text class="cell" x="44" y="288">Scenario A · Schedule p.10</text>
+  <text class="cellb" x="294" y="198">ALTER: duty_periods</text>
+  <text class="cell" x="294" y="218">add duty_type_id (FK,</text>
+  <text class="cell" x="294" y="234">NOT NULL DEFAULT 1),</text>
+  <text class="cell" x="294" y="250">standby_base_id (FK NULL)</text>
+  <text class="cellb" x="294" y="274">NEW: duty_types</text>
+  <text class="cell" x="294" y="292">(credit_factor, allows_leg_assign)</text>
+  <text class="cell" x="566" y="198">CREATE TABLE duty_types (duty_type_id PK,</text>
+  <text class="cell" x="566" y="214">duty_type_code UK, credit_factor NUMERIC(4,2)</text>
+  <text class="cell" x="566" y="230">CHECK 0..1, allows_leg_assign BOOL);</text>
+  <text class="cell" x="566" y="246">INSERT 3 baseline rows BEFORE the FK;</text>
+  <text class="cell" x="566" y="262">ALTER duty_periods ADD COLUMN duty_type_id</text>
+  <text class="cell" x="566" y="278">DEFAULT 1 + FK fk_duty_periods_type;</text>
+  <text class="cell" x="566" y="294">CHECK: standby_base_id required for ASB/RES.</text>
+  <text class="cellb" x="1026" y="198">ZERO change: GiST EXCLUDE</text>
+  <text class="cell" x="1026" y="216">ex_duty_periods_no_overlap already</text>
+  <text class="cell" x="1026" y="232">blocks flight + reserve overlap.</text>
+  <text class="cell" x="1026" y="254">1-line update in</text>
+  <text class="cell" x="1026" y="270">trg_leg_assignments_duty_window:</text>
+  <text class="cell" x="1026" y="286">allow leg only if allows_leg_assign.</text>
+  <text class="cellb" x="1326" y="198">MQ1: prefer crew on ASB</text>
+  <text class="cell" x="1326" y="216">at departure base.</text>
+  <text class="cellb" x="1326" y="240">EQ4 (R03 hours):</text>
+  <text class="cell" x="1326" y="258">multiply duty duration by</text>
+  <text class="cell" x="1326" y="274">credit_factor.</text>
+  <text class="tag" x="1606" y="198">RISK: HIGH</text>
+  <text class="cell" x="1606" y="218">Seed lookup before FK.</text>
+  <text class="cell" x="1606" y="236">Overlap needs no trigger edit.</text>
+  <text class="cell" x="1606" y="254">Credit factor changes EQ4</text>
+  <text class="cell" x="1606" y="272">totals (50% for RES).</text>
+
+  <!-- ROW CR-2 -->
+  <rect class="rowalt" x="30" y="304" width="250" height="128"/>
+  <rect class="rowalt" x="280" y="304" width="270" height="128"/>
+  <rect class="rowalt" x="550" y="304" width="450" height="128"/>
+  <rect class="rowalt" x="1010" y="304" width="300" height="128"/>
+  <rect class="rowalt" x="1310" y="304" width="280" height="128"/>
+  <rect class="risk-h" x="1590" y="304" width="290" height="128"/>
+  <text class="cr" x="44" y="326">CR-2 · Sub-type cross-qualification</text>
+  <text class="cell" x="44" y="346">B737-800 rating also covers</text>
+  <text class="cell" x="44" y="362">B737-900ER; B737-MAX8 needs</text>
+  <text class="cell" x="44" y="378">DIFF_TRAINING endorsement</text>
+  <text class="cell" x="44" y="400">Scenario B · Type-rating family</text>
+  <text class="cellb" x="294" y="326">UNCHANGED: aircraft_types,</text>
+  <text class="cell" x="294" y="344">qualification_types,</text>
+  <text class="cell" x="294" y="360">crew_qualifications</text>
+  <text class="cellb" x="294" y="384">NEW: aircraft_type_</text>
+  <text class="cell" x="294" y="402">cross_qualifications</text>
+  <text class="cell" x="294" y="418">(source, target CPK)</text>
+  <text class="cell" x="566" y="326">CREATE TABLE aircraft_type_cross_qualifications</text>
+  <text class="cell" x="566" y="342">(source_aircraft_type_id, target_aircraft_type_id,</text>
+  <text class="cell" x="566" y="358">requires_diff_qual_id NULL, PK (source, target),</text>
+  <text class="cell" x="566" y="374">FK source/target → aircraft_types, FK diff →</text>
+  <text class="cell" x="566" y="390">qualification_types, CHECK source &lt;&gt; target);</text>
+  <text class="cell" x="566" y="410">No column dropped; direct rating join kept.</text>
+  <text class="cellb" x="1026" y="326">Update R04 lateral in</text>
+  <text class="cell" x="1026" y="344">fn_check_assignment_eligibility:</text>
+  <text class="cell" x="1026" y="360">match direct OR via cross-qual</text>
+  <text class="cell" x="1026" y="376">(check requires_diff_qual_id).</text>
+  <text class="cellb" x="1026" y="398">Update R10 aircraft-swap</text>
+  <text class="cell" x="1026" y="416">trigger with same OR match.</text>
+  <text class="cellb" x="1326" y="326">MQ1: LEFT JOIN cross-quals</text>
+  <text class="cell" x="1326" y="344">and UNION the type-rating match.</text>
+  <text class="cellb" x="1326" y="368">MQ3: include expiring</text>
+  <text class="cell" x="1326" y="386">DIFF_TRAINING linked to</text>
+  <text class="cell" x="1326" y="402">upcoming cross-qualified legs.</text>
+  <text class="tag" x="1606" y="326">RISK: HIGH</text>
+  <text class="cell" x="1606" y="346">Avoid duplicating ratings.</text>
+  <text class="cell" x="1606" y="364">Two places code the match:</text>
+  <text class="cell" x="1606" y="382">eligibility function + R10 trigger.</text>
+  <text class="cell" x="1606" y="400">Explain both during defense.</text>
+
+  <!-- ROW CR-3 -->
+  <rect class="row" x="30" y="432" width="250" height="128"/>
+  <rect class="row" x="280" y="432" width="270" height="128"/>
+  <rect class="row" x="550" y="432" width="450" height="128"/>
+  <rect class="row" x="1010" y="432" width="300" height="128"/>
+  <rect class="row" x="1310" y="432" width="280" height="128"/>
+  <rect class="risk-m" x="1590" y="432" width="290" height="128"/>
+  <text class="cr" x="44" y="450">CR-3 · International rest</text>
+  <text class="cr" x="44" y="466">differentials</text>
+  <text class="cell" x="44" y="484">Short-haul keeps 12h rest;</text>
+  <text class="cell" x="44" y="500">international (country changes)</text>
+  <text class="cell" x="44" y="516">needs 14h / 18h / 24h</text>
+  <text class="cell" x="44" y="540">Scenario C · Q2</text>
+  <text class="cellb" x="294" y="454">ALTER: airports</text>
+  <text class="cell" x="294" y="472">add country_code CHAR(2)</text>
+  <text class="cell" x="294" y="488">(timezone_name already exists)</text>
+  <text class="cellb" x="294" y="512">NEW: rest_policies</text>
+  <text class="cell" x="294" y="530">(policy_code, is_international,</text>
+  <text class="cell" x="294" y="545">max_duty_hours, required_rest_hours)</text>
+  <text class="cell" x="566" y="454">ALTER TABLE airports ADD COLUMN country_code</text>
+  <text class="cell" x="566" y="470">CHAR(2) NOT NULL DEFAULT 'EG'</text>
+  <text class="cell" x="566" y="486">CHECK (country_code ~ '^[A-Z]{2}$');</text>
+  <text class="cell" x="566" y="502">CREATE TABLE rest_policies (rest_policy_id PK,</text>
+  <text class="cell" x="566" y="518">policy_code UK, required_rest_hours CHECK &gt;= 12, ...);</text>
+  <text class="cell" x="566" y="538">is_international stays derived from route airports.</text>
+  <text class="cellb" x="1026" y="454">fn_check_duty_rest_gap:</text>
+  <text class="cell" x="1026" y="472">replace static 12.0 with lookup</text>
+  <text class="cell" x="1026" y="488">of required_rest_hours by policy</text>
+  <text class="cell" x="1026" y="504">(route + prior duty length).</text>
+  <text class="cell" x="1026" y="528">GiST EXCLUDE stays unchanged</text>
+  <text class="cell" x="1026" y="544">(overlap is still impossible).</text>
+  <text class="cellb" x="1326" y="454">MQ1: replace hardcoded</text>
+  <text class="cell" x="1326" y="472">INTERVAL '12 hours' with</text>
+  <text class="cell" x="1326" y="488">policy threshold per prior duty.</text>
+  <text class="cellb" x="1326" y="512">EQ7: tag long-haul duties</text>
+  <text class="cell" x="1326" y="530">for the rest audit.</text>
+  <text class="tag" x="1606" y="454">RISK: MEDIUM</text>
+  <text class="cell" x="1606" y="474">Keeps 12h baseline default</text>
+  <text class="cell" x="1606" y="492">for existing rows (DEFAULT 'EG').</text>
+  <text class="cell" x="1606" y="510">One function + one query</text>
+  <text class="cell" x="1606" y="528">carry the rule constant.</text>
+
+  <!-- ROW CR-4 -->
+  <rect class="rowalt" x="30" y="560" width="250" height="128"/>
+  <rect class="rowalt" x="280" y="560" width="270" height="128"/>
+  <rect class="rowalt" x="550" y="560" width="450" height="128"/>
+  <rect class="rowalt" x="1010" y="560" width="300" height="128"/>
+  <rect class="rowalt" x="1310" y="560" width="280" height="128"/>
+  <rect class="risk-l" x="1590" y="560" width="290" height="128"/>
+  <text class="cr" x="44" y="582">CR-4 · Route language matrix</text>
+  <text class="cell" x="44" y="602">Q11: CAI–CDG needs &gt;= 2 French</text>
+  <text class="cell" x="44" y="618">speakers at level &gt;= 4</text>
+  <text class="cell" x="44" y="634">among cabin crew</text>
+  <text class="cell" x="44" y="656">Scenario D · Q11</text>
+  <text class="cellb" x="294" y="582">UNCHANGED: crew_qualifications</text>
+  <text class="cell" x="294" y="600">(proficiency_level already exists)</text>
+  <text class="cell" x="294" y="620">NEW: leg_language_requirements</text>
+  <text class="cell" x="294" y="638">(flight_leg_id FK CASCADE,</text>
+  <text class="cell" x="294" y="656">qualification_type_id FK,</text>
+  <text class="cell" x="294" y="672">min_speakers, min_proficiency_level)</text>
+  <text class="cell" x="566" y="582">CREATE TABLE leg_language_requirements (</text>
+  <text class="cell" x="566" y="598">leg_language_requirement_id PK, flight_leg_id FK</text>
+  <text class="cell" x="566" y="614">ON DELETE CASCADE, qualification_type_id FK,</text>
+  <text class="cell" x="566" y="630">min_speakers SMALLINT CHECK (&gt; 0),</text>
+  <text class="cell" x="566" y="646">min_proficiency_level CHECK (1..6),</text>
+  <text class="cell" x="566" y="662">UNIQUE (flight_leg_id, qualification_type_id));</text>
+  <text class="cell" x="566" y="680">Restrict insert to LANGUAGE category rows.</text>
+  <text class="cellb" x="1026" y="582">No change to existing</text>
+  <text class="cell" x="1026" y="600">triggers or functions.</text>
+  <text class="cell" x="1026" y="622">Optional new check before</text>
+  <text class="cell" x="1026" y="640">leg publication (team-coverage</text>
+  <text class="cell" x="1026" y="656">count vs. min_speakers).</text>
+  <text class="cellb" x="1326" y="582">New compliance check:</text>
+  <text class="cell" x="1326" y="600">count ACTIVE cabin crew with</text>
+  <text class="cell" x="1326" y="616">proficiency &gt;= minimum;</text>
+  <text class="cell" x="1326" y="632">compare to min_speakers.</text>
+  <text class="cell" x="1326" y="654">MQ1 / MQ2 stay unchanged.</text>
+  <text class="tag" x="1606" y="582">RISK: LOW</text>
+  <text class="cell" x="1606" y="602">Schema was already ready:</text>
+  <text class="cell" x="1606" y="620">proficiency_level exists in</text>
+  <text class="cell" x="1606" y="638">crew_qualifications.</text>
+  <text class="cell" x="1606" y="656">Only one new table is needed.</text>
+
+  <!-- ROW CR-5 -->
+  <rect class="row" x="30" y="688" width="250" height="128"/>
+  <rect class="row" x="280" y="688" width="270" height="128"/>
+  <rect class="row" x="550" y="688" width="450" height="128"/>
+  <rect class="row" x="1010" y="688" width="300" height="128"/>
+  <rect class="row" x="1310" y="688" width="280" height="128"/>
+  <rect class="risk-m" x="1590" y="688" width="290" height="128"/>
+  <text class="cr" x="44" y="710">CR-5 · Pairing home-base policy</text>
+  <text class="cell" x="44" y="730">Q5–Q6: return to home base is</text>
+  <text class="cell" x="44" y="746">checked per multi-day trip,</text>
+  <text class="cell" x="44" y="762">not per single duty</text>
+  <text class="cell" x="44" y="784">Scenario E · Q5</text>
+  <text class="cellb" x="294" y="710">NEW: pairings</text>
+  <text class="cell" x="294" y="728">(pairing_id PK, crew_member_id FK,</text>
+  <text class="cell" x="294" y="744">home_base_id FK, start_ts, end_ts)</text>
+  <text class="cellb" x="294" y="768">ALTER: duty_periods</text>
+  <text class="cell" x="294" y="786">add pairing_id INTEGER NULL</text>
+  <text class="cell" x="294" y="802">(FK → pairings)</text>
+  <text class="cell" x="566" y="710">CREATE TABLE pairings (pairing_id PK,</text>
+  <text class="cell" x="566" y="726">crew_member_id FK RESTRICT, home_base_id FK</text>
+  <text class="cell" x="566" y="742">RESTRICT, start_ts, end_ts CHECK end &gt; start);</text>
+  <text class="cell" x="566" y="758">ALTER TABLE duty_periods ADD COLUMN pairing_id</text>
+  <text class="cell" x="566" y="774">INTEGER NULL + FK fk_duty_periods_pairing;</text>
+  <text class="cell" x="566" y="794">Existing single-duty rows stay valid (NULL).</text>
+  <text class="cellb" x="1026" y="710">No change to GiST EXCLUDE,</text>
+  <text class="cell" x="1026" y="728">R05 / R06 / R08 triggers.</text>
+  <text class="cell" x="1026" y="750">Optional: flag duties outside</text>
+  <text class="cell" x="1026" y="768">their pairing window.</text>
+  <text class="cell" x="1026" y="790">R07 moves to the query layer.</text>
+  <text class="cellb" x="1326" y="710">EQ7 (R07) rewritten:</text>
+  <text class="cell" x="1326" y="728">compare first departure and</text>
+  <text class="cell" x="1326" y="744">last arrival per pairing_id</text>
+  <text class="cell" x="1326" y="760">with crew home_base_id.</text>
+  <text class="cell" x="1326" y="782">Duties with pairing_id NULL</text>
+  <text class="cell" x="1326" y="798">keep the single-duty rule.</text>
+  <text class="tag" x="1606" y="710">RISK: MEDIUM</text>
+  <text class="cell" x="1606" y="730">Changes the meaning of R07</text>
+  <text class="cell" x="1606" y="748">results (63 mismatches drop).</text>
+  <text class="cell" x="1606" y="768">Explain: rule scope moves from</text>
+  <text class="cell" x="1606" y="786">duty to trip; schema stays 3NF.</text>
+
+  <!-- DEFENSE SEQUENCE FOOTER -->
+  <rect class="box" x="30" y="832" width="1850" height="52" rx="8" fill="#F8FAFC" stroke="#334155"/>
+  <text class="foot" x="50" y="853"><tspan font-weight="700" fill="#2563EB">4-step live answer for ANY surprise change:</tspan>   (1) Name the affected rule R01–R10 and the affected tables.   (2) Pick the safe DDL pattern: NEW lookup / associative table, nullable FK first, CHECK last.   (3) Name the trigger / function / query that must change.</text>
+  <text class="foot" x="50" y="873">(4) Run the DDL on the populated database, re-run the 9 queries, and show zero breakage.   Never drop a column in the live exam.   Keep old rows valid with DEFAULT or NULL.</text>
+</svg>

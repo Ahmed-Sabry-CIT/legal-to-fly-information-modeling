@@ -25,6 +25,10 @@ legal-to-fly-information-modeling/
 ├── LICENSE
 └── airline-roster-db/
     ├── docs/
+    │   ├── solution_document.pdf            # Integrated final Solution Document (compiled 19 Dec)
+    │   ├── solution_document.md             # Markdown source of the Solution Document
+    │   ├── problems_faced_log.md            # Problems Faced Log P1–P7
+    │   ├── defense_readiness.md             # Surprise change matrix + dry-run oral Q&A (all 6 members)
     │   ├── requirements_analysis.md          # Business problem, 10+ client interview questions, assumptions, rules
     │   ├── conceptual_er_model.md            # Conceptual entities, keys, cardinalities, rule mapping
     │   ├── normalization.md                  # UNF → 1NF → 2NF → 3NF proofs on two raw operational forms
@@ -37,10 +41,12 @@ legal-to-fly-information-modeling/
     │   ├── 02_seed_data.sql                  # Seed data with engineered edge and violation cases
     │   └── 03_queries.sql                    # 3 mandatory + 6 extended compliance queries (9 total)
     ├── outputs/
-    │   └── query_results.txt                 # Logged execution results of all 9 queries
+    │   ├── query_results.txt                 # Logged execution results of all 9 queries
+    │   └── e2e_reproduction_log.txt          # End-to-end build & verification log (19 Dec 2026, ALL CHECKS PASSED)
     └── tests/
+        ├── run_full_pipeline.sh              # One-command pipeline: schema → seed → queries → both test suites
         ├── ddl_verification_tests.sql        # Rolled-back DDL/trigger verification suite (T01–T24)
-        └── edge_case_tests.sql               # Edge-case test script
+        └── edge_case_tests.sql               # Boundary + negative tests on the 17-table schema (rolled back)
 
 🧩 Conceptual Model & Normalization
  * Conceptual E-R model: `airline-roster-db/docs/conceptual_er_model.md` — 16 entities, keys, cardinalities, weak and associative entities, rule mapping.
@@ -66,16 +72,26 @@ legal-to-fly-information-modeling/
  * `airline-roster-db/docs/diagrams/temporal_timeline_overlap_test_cases.svg` (+ Mermaid source in `docs/diagrams/src/`) — rest-gap boundary cases (≥ 12h pass / < 12h fail), half-open interval overlap tests, and 30-day qualification expiry windows.
  * `airline-roster-db/docs/diagrams/Roster Swap & Absence State Lifecycle Diagram (UML State Machine).png` — swap and absence state lifecycles.
 
+📚 Documentation Integration, Problems Log & Defense Readiness (Day 17 — Mostafa Makkawy Mohamed, ID 931250616)
+ * Solution Document (final assembly): `airline-roster-db/docs/solution_document.pdf` (+ source `solution_document.md`) — integrates all four deliverables, attribution table, verification evidence, surprise change matrix and defense walkthrough (19 pages).
+ * Problems Faced Log: `airline-roster-db/docs/problems_faced_log.md` — 7 genuine engineering entries (`P1`–`P7`) with what went wrong, root cause, fix and lesson learned.
+ * Defense Readiness Pack: `airline-roster-db/docs/defense_readiness.md` — Surprise Change Request impact matrix (`CR-1`–`CR-5`) and dry-run oral Q&A for all 6 members.
+ * End-to-End Reproduction: `airline-roster-db/outputs/e2e_reproduction_log.txt` — full build from an empty database on 19 Dec 2026: 17 tables, 8 triggers, 10 functions, 21 FKs; seed idempotent; 9/9 queries with row counts `3, 15, 3, 2, 2, 6, 63, 9, 1`; DDL suite `T01`–`T24` passed; edge-case suite passed; **ALL CHECKS PASSED**. Reproduce with `bash airline-roster-db/tests/run_full_pipeline.sh` (or run each SQL file listed below).
+ * Verification fixes from the 19 Dec run: `tests/edge_case_tests.sql` rewritten for the 17-table schema (it still used the old 13-table `crew_rostering` names); `tests/ddl_verification_tests.sql` T24a now catches `restrict_violation` (`23001`) for `ON DELETE RESTRICT`.
+ * Diagrams (SVG + Mermaid source in `docs/diagrams/src/`): `build_verification_pipeline.svg` (UML Activity: end-to-end build & verification pipeline), `surprise_business_rule_impact_matrix.svg`, `defense_walkthrough_map.svg`.
+
 > Diagram format note: all diagrams are delivered as vector SVG (or high-resolution PNG) with Mermaid sources kept in `docs/diagrams/src/`. Labels and row counts inside the diagrams are kept consistent with `sql/03_queries.sql` and `outputs/query_results.txt`.
 
 🚀 Quick Start
  * Create the Schema: Execute `airline-roster-db/sql/01_schema.sql` in PostgreSQL 15+ to initialize all 17 3NF tables, keys, triggers, and integrity constraints (and optionally verify with `airline-roster-db/tests/ddl_verification_tests.sql`).
  * Load Sample Data: Run `airline-roster-db/sql/02_seed_data.sql` to populate realistic crew rosters, qualifications, legs, swaps, absences, and boundary test cases.
  * Run Verification Queries: Execute `airline-roster-db/sql/03_queries.sql` and compare outputs against `airline-roster-db/outputs/query_results.txt`.
+ * Run Both Test Suites (rolled back): Execute `airline-roster-db/tests/ddl_verification_tests.sql` and `airline-roster-db/tests/edge_case_tests.sql`. Or run everything in one command: `bash airline-roster-db/tests/run_full_pipeline.sh`.
 📌 Project Guidelines & Verification Checklist
  * [x] Client Interview & Assumptions: At least 10 clarifying client questions documented alongside explicit modeling assumptions.
  * [x] 3NF Normalization: Two raw operational forms normalized step-by-step to Third Normal Form (3NF).
  * [x] Business Rule Enforcement Matrix: Explicit documentation of where each rest, duty-hour, and qualification rule is enforced (DDL constraints, triggers, or query/application layer).
+ * [x] End-to-End Reproducibility: Schema, seed, 9 queries, DDL suite (T01–T24) and edge-case suite ran cleanly from an empty database on 19 Dec 2026 (`outputs/e2e_reproduction_log.txt`).
  * [x] Edge-Case Test Coverage: Minimum 15 records in primary tables covering expired medicals/ratings, insufficient rest windows, overlapping swaps, and missing leg positions.
 
 

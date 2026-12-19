@@ -1,0 +1,28 @@
+%% Legal to Fly — End-to-End Database Build & Verification Pipeline (UML Activity)
+%% Author: Mostafa Makkawy Mohamed (931250616) — Documentation & Defense Lead
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i build_verification_pipeline.mmd -o ../build_verification_pipeline.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","lineColor":"#334155","primaryTextColor":"#334155","clusterBkg":"#F8FAFC","clusterBorder":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+flowchart TD
+  accTitle: End-to-End Database Build and Verification Pipeline
+  accDescr: UML activity flow from fresh database to schema, seed, queries, rolled-back DDL and edge-case tests, and final reproduction log.
+  START((Start)) --> PREP["Prepare fresh PostgreSQL 15+ database<br/>SET TIME ZONE 'UTC'"]
+  PREP --> SCHEMA["Run sql/01_schema.sql<br/>teardown, 17 tables, 21 FKs, 41 CHECKs, 8 triggers, 1 GiST EXCLUDE"]
+  SCHEMA --> D1{"Schema applies<br/>with zero errors?"}
+  D1 -- "No" --> FIXDDL["FAIL: stop pipeline<br/>fix DDL and re-run from STEP 1"]
+  D1 -- "Yes" --> SEED["Run sql/02_seed_data.sql<br/>BEGIN, TRUNCATE RESTART IDENTITY, explicit IDs, COMMIT"]
+  SEED --> D2{"Seed integrity OK?<br/>17 row counts, 75 ACTIVE / 1 FLAGGED / 2 SUPERSEDED,<br/>0 broken FK, 0 unintended rest gaps"}
+  D2 -- "No" --> FIXSEED["FAIL: stop pipeline<br/>fix seed data and re-run from STEP 1"]
+  D2 -- "Yes" --> QUERIES["Run sql/03_queries.sql<br/>3 mandatory + 6 extended read-only queries"]
+  QUERIES --> COMPARE["Compare with outputs/query_results.txt<br/>row counts MQ1..EQ9 = 3, 15, 3, 2, 2, 6, 63, 9, 1"]
+  COMPARE --> FORK[["Fork (parallel execution)"]]
+  FORK --> DDLTEST["Run tests/ddl_verification_tests.sql<br/>T01–T24 inside BEGIN … ROLLBACK"]
+  FORK --> EDGETEST["Run tests/edge_case_tests.sql<br/>negative tests 2–5 and boundary checks 6–7 inside BEGIN … ROLLBACK"]
+  DDLTEST --> JOIN[["Join"]]
+  EDGETEST --> JOIN
+  JOIN --> ROLLBACK["Verify rollback left row counts unchanged"]
+  ROLLBACK --> LOG["Write outputs/e2e_reproduction_log.txt<br/>Prepared by Mostafa Makkawy Mohamed"]
+  LOG --> ENDNODE((End))
+  style START fill:#2563EB,stroke:#334155,color:#FFFFFF
+  style ENDNODE fill:#2563EB,stroke:#334155,color:#FFFFFF
+  style D1 fill:#F1F5F9,stroke:#2563EB
+  style D2 fill:#F1F5F9,stroke:#2563EB

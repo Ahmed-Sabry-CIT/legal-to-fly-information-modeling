@@ -1,0 +1,14 @@
+%% Legal to Fly — Executive Presentation & Defense Walkthrough Map
+%% Author: Mostafa Makkawy Mohamed (931250616) — Documentation & Defense Lead
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i defense_walkthrough_map.mmd -o ../defense_walkthrough_map.svg -b white
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","lineColor":"#334155","primaryTextColor":"#334155","clusterBkg":"#F8FAFC","clusterBorder":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+flowchart LR
+  accTitle: Executive Presentation and Defense Walkthrough Map
+  accDescr: Eight-step presentation path from problem framing to live surprise change, oral defense, and close.
+  S1["1 · Open (2 min)<br/>Problem, scope, 4 deliverables<br/>Youssef M."] --> S2["2 · Conceptual E-R & 3NF (4 min)<br/>16 entities + junction, UNF→3NF proofs<br/>Saeed"]
+  S2 --> S3["3 · Logical schema (3 min)<br/>17 tables, 21 FKs, keys<br/>Shehab"]
+  S3 --> S4["4 · Physical DDL & triggers (4 min)<br/>4 enforcement layers, live DDL run<br/>Shehab"]
+  S4 --> S5["5 · Seed data & edge cases (3 min)<br/>15+ rows, FLAGGED id 27, chained swaps<br/>Ahmed"]
+  S5 --> S6["6 · Queries & compliance results (4 min)<br/>MQ1–MQ3, EQ4–EQ9, outputs file<br/>Youssef E."]
+  S6 --> S7["7 · Problems log & E2E reproduction (3 min)<br/>P1–P7, pipeline all checks passed<br/>Mostafa"]
+  S7 --> S8["8 · Surprise CR + oral Q&A (10 min)<br/>Use impact matrix & defense guide<br/>All 6 members"]
