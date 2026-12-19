@@ -1,0 +1,83 @@
+================================================================================
+LEGAL TO FLY — END-TO-END DATABASE REPRODUCTION LOG (from scratch)
+================================================================================
+Prepared by : Mostafa Makkawy Mohamed (ID: 931250616)
+Role        : Problems Log, Documentation Integration & Defense Readiness Lead
+Date        : 2026-12-19
+Runner      : tests/run_full_pipeline.sh (psql pipeline equivalent)
+Engine      : PostgreSQL 19.0 (PGlite 0.6.3, WebAssembly build)
+              (psql was not installed on the build machine; the same SQL files
+               ran through PGlite 0.6.3 — PostgreSQL compiled to WebAssembly —
+               with the btree_gist extension loaded. No SQL was changed.)
+Session TZ  : UTC    Audit anchor: 2026-12-12    Target leg: 3 (LHR -> JFK, B77W)
+
+--------------------------------------------------------------------------------
+STEP 1 — APPLY DDL: sql/01_schema.sql (empty database)
+--------------------------------------------------------------------------------
+  Executed cleanly in 70 ms.
+  Catalog objects: {"tables":17,"triggers":8,"funcs":10,"check_constraints":41,"foreign_keys":21,"exclusion_constraints":1,"indexes":52}
+  PASS | 17 tables created in strict 3NF — tables=17
+  PASS | 8 user triggers installed — triggers=8
+  PASS | 10 PL/pgSQL functions installed (8 trigger + 2 validators) — fn_*=10
+  PASS | 21 foreign keys installed — fks=21
+  PASS | 1 GiST exclusion constraint installed — excl=1
+
+--------------------------------------------------------------------------------
+STEP 2 — LOAD SEED DATA: sql/02_seed_data.sql
+--------------------------------------------------------------------------------
+  Executed cleanly in 37 ms, zero constraint errors.
+  Row counts: {"absences":15,"aircraft_types":15,"airports":15,"bases":5,"crew_members":20,"crew_positions":9,"crew_qualifications":59,"duty_periods":84,"flight_legs":20,"flights":17,"leg_assignments":78,"qualification_types":15,"rank_position_eligibilities":14,"ranks":9,"required_positions":80,"roster_swaps":6,"swap_items":6}
+  PASS | Row counts match the documented Gate 3 dataset (17 tables)
+  PASS | Seed script is idempotent on re-run — re-run in 27 ms, identical row counts
+  leg_assignments by status: [{"status":"ACTIVE","c":75},{"status":"FLAGGED","c":1},{"status":"SUPERSEDED","c":2}]
+  PASS | Trigger side effects: 75 ACTIVE, 1 FLAGGED (id 27), 2 SUPERSEDED (ids 1,2)
+  PASS | No unintended < 12h rest gap between consecutive duties — violations=0
+  PASS | Zero broken foreign-key references after seeding
+
+--------------------------------------------------------------------------------
+STEP 3 — RUN QUERIES: sql/03_queries.sql (9 result sets)
+--------------------------------------------------------------------------------
+  Executed cleanly in 44 ms. Result sets: 9
+  MQ1: 3 rows (expected 3)
+  MQ2: 15 rows (expected 15)
+  MQ3: 3 rows (expected 3)
+  EQ4: 2 rows (expected 2)
+  EQ5: 2 rows (expected 2)
+  EQ6: 6 rows (expected 6)
+  EQ7: 63 rows (expected 63)
+  EQ8: 9 rows (expected 9)
+  EQ9: 1 rows (expected 1)
+  PASS | 9 of 9 queries executed without error
+  PASS | Result row counts match outputs/query_results.txt exactly — [3,15,3,2,2,6,63,9,1]
+  PASS | MQ2: 15 understaffed (leg, position) rows / 17 open slots — open_slots=17
+  PASS | Query output is deterministic across repeated runs
+
+--------------------------------------------------------------------------------
+STEP 4 — DDL VERIFICATION SUITE: tests/ddl_verification_tests.sql (T01–T24)
+--------------------------------------------------------------------------------
+  Executed cleanly in 18 ms. Rolled-back transaction, seed untouched.
+  PASS | DDL verification suite passed (all assertions T01–T24)
+  PASS | Database unchanged after rolled-back DDL suite
+
+--------------------------------------------------------------------------------
+STEP 5 — EDGE-CASE & BOUNDARY SUITE: tests/edge_case_tests.sql
+--------------------------------------------------------------------------------
+  Executed cleanly in 6 ms. Result sets: 6 (rolled back).
+  row counts: 16 rows
+  R08 FLAGGED assignment: 1 rows
+  7a expiring qualifications: 3 rows
+  7b rest < 12h: 1 rows
+  7c chained swaps: 2 rows
+  7d understaffed: 1 rows
+  PASS | Row-count check lists all 16 seeded tables
+  PASS | R08 sick call auto-flagged assignment 27 (ABS-2026-001)
+  PASS | 7a: 3 expiring qualifications assigned after expiry
+  PASS | 7b: crew 7 has 2.50h rest before Leg 3 (< 12h boundary case) — {"crew_member_id":7,"full_name":"FO. Youssef Nabil","leg_dep_utc":"2026-12-13T10:00:00.000Z","last_release_utc":"2026-12-13T07:30:00.000Z","rest_hours":"2.50"}
+  PASS | 7c: chained approved swaps SW-2026-001 -> SW-2026-002 (v1->v2->v3)
+  PASS | 7d: 15 understaffed rows / 17 open slots
+  PASS | Edge-case suite passed (negative tests 2–5 did not escape errors)
+  PASS | Database unchanged after rolled-back edge-case suite
+
+================================================================================
+END-TO-END REPRODUCTION RESULT: ALL CHECKS PASSED
+================================================================================

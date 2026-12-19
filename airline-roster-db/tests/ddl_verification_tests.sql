@@ -573,7 +573,8 @@ BEGIN
     BEGIN
         DELETE FROM crew_members WHERE crew_member_id = v_crew_1;
         RAISE EXCEPTION 'T24a FAILED: deleting crew member with duties/quals accepted.';
-    EXCEPTION WHEN foreign_key_violation THEN NULL;
+    -- ON DELETE RESTRICT raises SQLSTATE 23001 (restrict_violation), not 23503.
+    EXCEPTION WHEN restrict_violation THEN NULL;
     END;
 
     INSERT INTO flights (flight_id, carrier_code, flight_no, operating_date, occurrence_no)
