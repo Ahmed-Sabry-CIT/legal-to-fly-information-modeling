@@ -1,0 +1,50 @@
+%% Legal to Fly — Roster Swap & Absence State Lifecycle Diagram (UML 2.5 State Machine)
+%% Author: Ahmed Sabry Hamza Heikal (931230030) — Test Data Curation & Edge-Case Seeding Lead
+%% Aligned to locked 17-table Gate 2 PostgreSQL schema (leg_assignments, roster_swaps, absences)
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i roster_swap_absence_lifecycle.mmd -o "../Roster Swap & Absence State Lifecycle Diagram (UML State Machine).png" -b white -s 2
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","primaryColor":"#F8FAFC","primaryBorderColor":"#334155","primaryTextColor":"#334155","lineColor":"#334155","clusterBkg":"#F8FAFC","clusterBorder":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+stateDiagram-v2
+  accTitle: Roster Swap and Absence State Lifecycle Diagram
+  accDescr: UML 2.5 state machine modeling state transitions, trigger guards, and side effects across leg_assignments, roster_swaps, and absences in the 17-table schema.
+
+  state "LEG_ASSIGNMENTS Lifecycle (R05, R06, R08, R09, R10)" as LA {
+    state "ACTIVE" as LA_ACTIVE
+    state "COMPLETED" as LA_COMPLETED
+    state "FLAGGED" as LA_FLAGGED
+    state "SUPERSEDED" as LA_SUPERSEDED
+    state "CANCELLED" as LA_CANCELLED
+
+    [*] --> LA_ACTIVE : Placement validated [R05 unique crew/leg, R06 duty window]
+    LA_ACTIVE --> LA_COMPLETED : Flight operated & closed (immutable under R08/R10)
+    LA_ACTIVE --> LA_FLAGGED : R08 absence logged OR R10 schedule/duty/credential change
+    LA_ACTIVE --> LA_SUPERSEDED : R09 swap approved (outgoing version retained, new v+1 created)
+    LA_ACTIVE --> LA_CANCELLED : Flight leg or duty cancelled
+    LA_FLAGGED --> LA_ACTIVE : Re-validated & cleared [passes R05/R06 & eligibility fn]
+    LA_FLAGGED --> LA_SUPERSEDED : Replaced via approved swap or reassignment
+    LA_FLAGGED --> LA_CANCELLED : Unresolved placement cancelled
+    LA_COMPLETED --> [*]
+    LA_SUPERSEDED --> [*] : Retained for R09 chained swap audit
+    LA_CANCELLED --> [*]
+  }
+
+  state "ROSTER_SWAPS & SWAP_ITEMS Lifecycle (R09)" as RS {
+    state "PENDING" as RS_PENDING
+    state "APPROVED" as RS_APPROVED
+    state "REJECTED" as RS_REJECTED
+    state "CANCELLED" as RS_CANCELLED
+
+    [*] --> RS_PENDING : Crew submits swap_ref with >=1 swap_items (replacement nullable)
+    RS_PENDING --> RS_APPROVED : Approved atomically [>=1 item, non-null replacement, same position]
+    RS_PENDING --> RS_REJECTED : Fails R02 rest, R04 quals, or R05 rank [outgoing stays ACTIVE]
+    RS_PENDING --> RS_CANCELLED : Requester withdraws before approval
+    RS_APPROVED --> [*] : Immutable audit record (DELETE, downgrade & item UPDATE blocked)
+    RS_REJECTED --> [*]
+    RS_CANCELLED --> [*]
+  }
+
+  state "ABSENCES Event Side-Effect (R08)" as AB {
+    state "RECORDED" as AB_RECORDED
+
+    [*] --> AB_RECORDED : INSERT INTO absences (SICK, TRAINING, VACATION, OTHER / end_ts > start_ts)
+    AB_RECORDED --> [*] : AFTER trigger sets overlapping future ACTIVE assignments to FLAGGED
+  }

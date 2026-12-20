@@ -1,9 +1,9 @@
-# Legal to Fly — SQL Query Engineering & Compliance Validation (Days 8–9)
+# Legal to Fly — SQL Query Engineering & Compliance Validation (Days 12–15)
 
 **Prepared by** Youssef Eid Helal  
 **Student ID** 931250648  
 **Role** SQL Query Engineering & Compliance Validation Lead  
-**Deadline** 11 December 2026  
+**Deadline** 17 December 2026  
 **Target RDBMS** PostgreSQL 15+ (validated on PostgreSQL 17.7)  
 **Audit anchor (as_of_date)** 2026-12-12 (roster freeze date of the seeded dataset)
 
@@ -241,5 +241,5 @@ Mermaid sources for all three diagrams are stored in [docs/diagrams/src/](diagra
 | Revoked/suspended credentials | Only `status = 'ACTIVE'` rows provide coverage; revoked rows remain auditable (`revoked_ts`) | MQ1, MQ3, EQ5 |
 | MQ3 alert window | Only credentials with `as_of_date < expiry_date ≤ as_of_date + 30` are alerted; credentials already expired before `as_of_date` are outside the forward-looking 30-day alert. MQ3 also does not filter `crew_members.is_active`, so it still reports a live assignment held by an inactive crew member as a violation to fix | MQ3 |
 | MQ3 assignment scope | Live assignments only (`ACTIVE`, `FLAGGED`, `COMPLETED`); `SUPERSEDED` and `CANCELLED` placements are excluded because they no longer represent a crew member flying the leg | MQ3 |
-| Swap chain recursion | EQ6 assumes the swap history is acyclic (enforced by the swap integrity triggers in the seeded data); if a cycle were ever introduced, the recursive CTE would not terminate — add a `CYCLE` clause or a depth limit before loading cyclic data | EQ6 |
+| Swap chain recursion | EQ6 guards recursion against cycles using a visited-assignment array (`NOT (si.outgoing_assignment_id = ANY(sc.visited_assignments))`) so the CTE always terminates safely even on adversarial cyclic data | EQ6 |
 | Execution environment note | Queries were executed with PostgreSQL 17.7 through a Node PostgreSQL client because `psql` was not installed in the build environment; the script uses plain SQL and is ready for the `psql -v ON_ERROR_STOP=1 -f` command shown above | Reproduce section |

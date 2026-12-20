@@ -477,7 +477,7 @@ BEGIN
 
     INSERT INTO roster_swaps (roster_swap_id, swap_ref, status) VALUES (990002, 'DDL-SWAP-CH1', 'APPROVED') RETURNING roster_swap_id INTO v_swap_c1;
     INSERT INTO roster_swaps (roster_swap_id, swap_ref, status) VALUES (990003, 'DDL-SWAP-CH2', 'APPROVED') RETURNING roster_swap_id INTO v_swap_c2;
-    INSERT INTO roster_swaps (roster_swap_id, swap_ref, status) VALUES (990004, 'DDL-SWAP-DUP', 'APPROVED') RETURNING roster_swap_id INTO v_swap_dup;
+    INSERT INTO roster_swaps (roster_swap_id, swap_ref, status) VALUES (990004, 'DDL-SWAP-DUP', 'PENDING')  RETURNING roster_swap_id INTO v_swap_dup;
 
     INSERT INTO swap_items (swap_item_id, roster_swap_id, outgoing_assignment_id, replacement_assignment_id)
     VALUES (990002, v_swap_c1, v_asgn_5, v_asgn_6) RETURNING swap_item_id INTO v_si_c1;
@@ -485,9 +485,11 @@ BEGIN
     INSERT INTO swap_items (swap_item_id, roster_swap_id, outgoing_assignment_id, replacement_assignment_id)
     VALUES (990003, v_swap_c2, v_asgn_6, v_asgn_7);
 
+    INSERT INTO swap_items (swap_item_id, roster_swap_id, outgoing_assignment_id, replacement_assignment_id)
+    VALUES (990119, v_swap_dup, v_asgn_5, v_asgn_3);
+
     BEGIN
-        INSERT INTO swap_items (swap_item_id, roster_swap_id, outgoing_assignment_id, replacement_assignment_id)
-        VALUES (990119, v_swap_dup, v_asgn_5, v_asgn_3);
+        UPDATE roster_swaps SET status = 'APPROVED' WHERE roster_swap_id = v_swap_dup;
         RAISE EXCEPTION 'T19 FAILED: duplicate APPROVED outgoing swap accepted.';
     EXCEPTION WHEN unique_violation THEN
         RAISE NOTICE 'T19 PASSED: chained swap v1->v2->v3 succeeded and duplicate APPROVED outgoing blocked.';
@@ -539,13 +541,26 @@ BEGIN
      WHERE crew_qualification_id = v_cq_tr4;
 
     SELECT status INTO v_st_1 FROM leg_assignments WHERE leg_assignment_id = v_asgn_8;
-    IF v_st_1 = 'FLAGGED' THEN
-        RAISE NOTICE 'T22 PASSED: ck_crew_qualifications_revocation & trg_crew_qualifications_change_flag verified.';
-    ELSE
+    IF v_st_1 <> 'FLAGGED' THEN
         RAISE EXCEPTION 'T22b FAILED: expected FLAGGED after type rating revocation, got %.', v_st_1;
     END IF;
 
-    -- T23 (R09 Hardening): zero-item approval, self-swap CHECK, and DELETE guard on APPROVED swap
+    -- T22c: Deleting a crew member's sole ACTIVE type rating also auto-flags future ACTIVE assignments
+    UPDATE crew_qualifications
+       SET status = 'ACTIVE', revoked_ts = NULL
+     WHERE crew_qualification_id = v_cq_tr4;
+    UPDATE leg_assignments SET status = 'ACTIVE' WHERE leg_assignment_id = v_asgn_8;
+
+    DELETE FROM crew_qualifications WHERE crew_qualification_id = v_cq_tr4;
+
+    SELECT status INTO v_st_1 FROM leg_assignments WHERE leg_assignment_id = v_asgn_8;
+    IF v_st_1 = 'FLAGGED' THEN
+        RAISE NOTICE 'T22 PASSED: ck_crew_qualifications_revocation & trg_crew_qualifications_change_flag (UPDATE + DELETE) verified.';
+    ELSE
+        RAISE EXCEPTION 'T22c FAILED: expected FLAGGED after type rating deletion, got %.', v_st_1;
+    END IF;
+
+    -- T23 (R09 Hardening): zero-item approval, self-swap CHECK, APPROVED immutability (DELETE/UPDATE/downgrade)
     INSERT INTO roster_swaps (roster_swap_id, swap_ref, status)
     VALUES (990005, 'DDL-SWAP-EMPTY', 'PENDING') RETURNING roster_swap_id INTO v_swap_empty;
 
@@ -565,8 +580,20 @@ BEGIN
     BEGIN
         DELETE FROM swap_items WHERE swap_item_id = v_si_c1;
         RAISE EXCEPTION 'T23c FAILED: deleting swap_item from APPROVED swap accepted.';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+
+    BEGIN
+        UPDATE roster_swaps SET status = 'CANCELLED' WHERE roster_swap_id = v_swap_c1;
+        RAISE EXCEPTION 'T23d FAILED: downgrading APPROVED roster_swap to CANCELLED accepted.';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+
+    BEGIN
+        UPDATE swap_items SET replacement_assignment_id = v_asgn_3 WHERE swap_item_id = v_si_c1;
+        RAISE EXCEPTION 'T23e FAILED: mutating APPROVED swap_item replacement_assignment_id accepted.';
     EXCEPTION WHEN check_violation THEN
-        RAISE NOTICE 'T23 PASSED: empty swap approval, self-swap, and APPROVED swap_item delete all blocked.';
+        RAISE NOTICE 'T23 PASSED: empty swap approval, self-swap, and APPROVED swap immutability (DELETE/downgrade/UPDATE) all blocked.';
     END;
 
     -- T24 (Referential Actions): ON DELETE RESTRICT on crew & ON DELETE CASCADE on unstaffed draft flight

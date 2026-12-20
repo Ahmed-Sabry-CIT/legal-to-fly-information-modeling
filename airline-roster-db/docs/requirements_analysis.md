@@ -1,8 +1,8 @@
-# Legal to Fly — Days 1 & 2 Requirements Analysis
+# Legal to Fly — Days 1–6 Requirements Analysis
 
 **Prepared by** Youssef Mohamed Ahmed Mahmoud  
 **Student ID** 931230373  
-**Dates** 3–4 December 2026
+**Dates** 3–8 December 2026
 
 ## Day 1 — Business Problem and Scope
 
@@ -122,8 +122,8 @@ Use half-open intervals [start, end) for overlap checks. With the draft full-leg
 
 ## Day 4 — Required Diagrams
 
-1. [Business Context and Stakeholder Use Cases](../diagrams/use_case_diagram.svg)
-2. [Client Assumptions and Rule Enforcement Decision Matrix](../diagrams/rule_enforcement_matrix.svg)
-3. [Entity-Relationship Cardinality Sentence Map](../diagrams/cardinality_sentence_map.svg). Read the two-sentence rules alongside the Crow’s Foot relationships.
+1. [Business Context and Stakeholder Use Cases](diagrams/use_case_diagram.svg)
+2. [Client Assumptions and Rule Enforcement Decision Matrix](diagrams/rule_enforcement_matrix.svg)
+3. [Entity-Relationship Cardinality Sentence Map](diagrams/cardinality_sentence_map.svg). Read the two-sentence rules alongside the Crow’s Foot relationships.
 
 The coverage and staffing rules in this document are project requirements and proposed modeling choices. Interview questions remain open until the client confirms them.

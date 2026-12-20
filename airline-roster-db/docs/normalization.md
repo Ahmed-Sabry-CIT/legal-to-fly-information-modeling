@@ -50,46 +50,50 @@ relations.
 | 1001 | 2026-12 | Nadia Farouk | CPT | Captain | CAI | HECA | MS301 | 2 | 2026-12-02 | ASW | CAI | B737 | CPT | 2026-12-02 06:00 | 2026-12-02 12:30 |
 | 1001 | 2026-12 | Nadia Farouk | CPT | Captain | CAI | HECA | MS410 | 1 | 2026-12-03 | CAI | HBE | A320 | CPT | 2026-12-03 05:30 | 2026-12-03 10:10 |
 | 1002 | 2026-12 | Omar Selim | FO | First Officer | CAI | HECA | MS301 | 1 | 2026-12-02 | CAI | ASW | B737 | FO | 2026-12-02 06:00 | 2026-12-02 12:30 |
-| 1003 | 2026-12 | Hala Nabil | FAS | Flight Attendant | HRG | HEGN | MS301 | 1 | 2026-12-02 | CAI | ASW | B737 | FA | 2026-12-02 06:00 | 2026-12-02 12:30 |
-| 1003 | 2026-12 | Hala Nabil | FAS | Flight Attendant | HRG | HEGN | MS301 | 2 | 2026-12-02 | ASW | CAI | B737 | FA | 2026-12-02 06:00 | 2026-12-02 12:30 |
+| 1003 | 2026-12 | Hala Nabil | FA | Flight Attendant | HRG | HEGN | MS301 | 1 | 2026-12-02 | CAI | ASW | B737 | FA | 2026-12-02 06:00 | 2026-12-02 12:30 |
+| 1003 | 2026-12 | Hala Nabil | FA | Flight Attendant | HRG | HEGN | MS301 | 2 | 2026-12-02 | ASW | CAI | B737 | FA | 2026-12-02 06:00 | 2026-12-02 12:30 |
 
 **`CREW_QUAL_1NF`** — PK (`crew_no`, `qual_code`)
 
-| crew_no | crew_name | qual_code | qual_name | aircraft_type | issue_date | expiry_date |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1001 | Nadia Farouk | B737 | B737 type rating | B737 | 2020-02-01 | 2030-01-31 |
-| 1001 | Nadia Farouk | MED | Class 1 medical | — | 2026-05-01 | 2027-04-30 |
-| 1001 | Nadia Farouk | ENG | English proficiency | — | 2022-03-14 | 2028-03-13 |
-| 1002 | Omar Selim | B737 | B737 type rating | B737 | 2019-12-12 | 2026-12-11 |
-| 1002 | Omar Selim | MED | Class 1 medical | — | 2026-06-21 | 2026-12-20 |
-| 1003 | Hala Nabil | A320 | A320 type rating | A320 | 2021-07-01 | 2028-06-30 |
-| 1003 | Hala Nabil | MED | Class 1 medical | — | 2026-09-16 | 2027-09-15 |
+| crew_no | crew_name | qual_code | qual_name | aircraft_type | proficiency_level | issue_date | expiry_date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1001 | Nadia Farouk | B737 | B737 type rating | B737 | — | 2020-02-01 | 2030-01-31 |
+| 1001 | Nadia Farouk | MED | Class 1 medical | — | — | 2026-05-01 | 2027-04-30 |
+| 1001 | Nadia Farouk | ENG | English proficiency | — | 5 | 2022-03-14 | 2028-03-13 |
+| 1002 | Omar Selim | B737 | B737 type rating | B737 | — | 2019-12-12 | 2026-12-11 |
+| 1002 | Omar Selim | MED | Class 1 medical | — | — | 2026-06-21 | 2026-12-20 |
+| 1003 | Hala Nabil | A320 | A320 type rating | A320 | — | 2021-07-01 | 2028-06-30 |
+| 1003 | Hala Nabil | MED | Class 1 medical | — | — | 2026-09-16 | 2027-09-15 |
+| 1003 | Hala Nabil | FRA | French proficiency | — | 4 | 2022-04-01 | 2028-03-31 |
 
 The report and release times repeat on every leg row of a duty. This is not a 1NF violation, because
 a value is single. It is a redundancy that 2NF and 3NF will remove.
 
 ### A.3 Second normal form (2NF)
 
-`ROSTER_1NF` has a composite key. Several attributes depend on part of the key only.
+`ROSTER_1NF` has a composite key (`crew_no`, `flight_no`, `leg_seq`, `leg_date`). Several non-key
+attributes depend on part of the key only.
 
 | Attribute depends on | Partial dependency | Verdict |
 | --- | --- | --- |
-| `crew_no` | crew_name, rank_code, rank_name, home_base, base_airport, roster_month | 2NF violation |
-| (`dep_airport`, `arr_airport`, `leg_date`, `flight_no`, `leg_seq`) | aircraft_type, scheduled times | 2NF violation |
-| (`crew_no`, `leg_date`) | report_ts, release_ts | 2NF violation (a duty, not a leg) |
+| `crew_no` | crew_name, rank_code, rank_name, home_base, base_airport | 2NF violation |
+| (`flight_no`, `leg_seq`, `leg_date`) | dep_airport, arr_airport, aircraft_type, roster_month | 2NF violation |
+| (`crew_no`, `report_ts`) — duty grouping | report_ts, release_ts (do not depend on leg_seq/flight_no) | 2NF violation (a duty, not a leg) |
 | full key | position_code | No violation |
 
-Decomposition:
+Decomposition (using natural duty key `crew_no, report_ts` so multiple duties on one date or overnight duties remain distinct):
 
 - `CREW(crew_no → crew_name, rank_code, rank_name, home_base, base_airport)`
 - `FLIGHT_LEG(flight_no, leg_seq, leg_date → dep_airport, arr_airport, aircraft_type)`
-- `DUTY(crew_no, duty_date → report_ts, release_ts)`
-- `ASSIGNMENT(crew_no, flight_no, leg_seq, leg_date → position_code)`
+- `DUTY(crew_no, report_ts → release_ts)`
+- `ASSIGNMENT(crew_no, flight_no, leg_seq, leg_date → report_ts, position_code)`
 
-`CREW_QUAL_1NF` has key (`crew_no`, `qual_code`). `crew_name` depends on `crew_no` alone, so it
-belongs to `CREW`. All other attributes depend on the full key. Remove `crew_name`:
+`CREW_QUAL_1NF` has composite key (`crew_no`, `qual_code`). Two partial dependencies violate 2NF:
+`crew_no → crew_name` (already in `CREW`) and `qual_code → qual_name, aircraft_type` (belongs to
+a separate `QUAL_TYPE` relation). Splitting them removes all partial dependencies:
 
-- `CREW_QUAL(crew_no, qual_code → issue_date, expiry_date)`
+- `QUAL_TYPE(qual_code → qual_name, aircraft_type)`
+- `CREW_QUAL(crew_no, qual_code → proficiency_level, issue_date, expiry_date)` *(extended in Form B with `issuer, issuance_ref` so overlapping renewals are retained)*
 
 ### A.4 Third normal form (3NF)
 
@@ -100,8 +104,9 @@ determinant is a candidate key.
 | --- | --- | --- | --- |
 | `CREW` | rank_code → rank_name | Rank name | Rename "Captain" and you must update every crew row. |
 | `CREW` | home_base → base_airport | Base airport | Move a base to another airport and you must update every crew row. |
-| `FLIGHT_LEG` | aircraft_type → aircraft family, seats | Aircraft type facts | Change the fleet and you must update every leg row. |
-| `CREW_QUAL` | qual_code → qual_name, aircraft_type | Qualification type | A new B737 rating type requires a row for every holder. |
+| `FLIGHT_LEG` | aircraft_type → aircraft family | Aircraft type facts | Change fleet family details and you must update every leg row. |
+| `FLIGHT_LEG` | dep_airport / arr_airport → airport name | Airport catalog | Rename an airport and you must update every leg row. |
+| `ASSIGNMENT` | position_code → position name | Crew position catalog | Rename a position and you must update every assignment row. |
 | `DUTY` | report_ts → release_ts is not a dependency | — | No action. |
 
 Decomposition and rename to the final tables:
@@ -114,26 +119,27 @@ Decomposition and rename to the final tables:
 | `FLIGHT_LEG` | `flights`, `flight_legs`, `aircraft_types`, `airports` | `flight_id`, `flight_leg_id`, `aircraft_type_id`, `airport_id` |
 | `DUTY` | `duty_periods` | `duty_period_id` |
 | `ASSIGNMENT` | `required_positions`, `leg_assignments`, `crew_positions` | `required_position_id`, `leg_assignment_id`, `crew_position_id` |
-| `CREW_QUAL` | `qualification_types`, `crew_qualifications` | `qualification_type_id`, `crew_qualification_id` |
+| `QUAL_TYPE`, `CREW_QUAL` | `qualification_types`, `crew_qualifications` | `qualification_type_id`, `crew_qualification_id` |
 
-Detailed final relations:
+Detailed final relations (13 tables derived directly from Form A + Form B, plus 3 operational disruption tables `absences`, `roster_swaps`, `swap_items` from the requirements specification and 1 associative M:N resolution table `rank_position_eligibilities` locked in Gate 2 = **17 tables in strict 3NF**):
 
 - `ranks(rank_id PK, rank_code UNIQUE, rank_name)`
 - `airports(airport_id PK, airport_code UNIQUE, airport_name)`
 - `bases(base_id PK, base_code UNIQUE, airport_id FK → airports)`
 - `crew_members(crew_member_id PK, employee_no UNIQUE, full_name, rank_id FK, home_base_id FK)`
+- `crew_positions(crew_position_id PK, position_code UNIQUE, position_name)`
+- `rank_position_eligibilities(rank_id PK/FK, crew_position_id PK/FK)` *(M:N resolution between `ranks` and `crew_positions`)*
 - `aircraft_types(aircraft_type_id PK, type_code UNIQUE, family)`
 - `qualification_types(qualification_type_id PK, qual_code UNIQUE, qual_name, aircraft_type_id FK NULL)`
-- `crew_qualifications(crew_qualification_id PK, crew_member_id FK, qualification_type_id FK, issuer, issuance_ref, issue_date, expiry_date, UNIQUE(crew_member_id, qualification_type_id, issuer, issuance_ref))`
-- `crew_positions(crew_position_id PK, position_code UNIQUE, position_name)`
+- `crew_qualifications(crew_qualification_id PK, crew_member_id FK, qualification_type_id FK, issuer, issuance_ref, issue_date, expiry_date, proficiency_level NULL, UNIQUE(crew_member_id, qualification_type_id, issuer, issuance_ref))`
 - `flights(flight_id PK, carrier_code, flight_no, operating_date, occurrence_no, UNIQUE(carrier_code, flight_no, operating_date, occurrence_no))`
 - `flight_legs(flight_leg_id PK, flight_id FK, leg_seq, dep_airport_id FK, arr_airport_id FK, aircraft_type_id FK, sched_dep_ts, sched_arr_ts, UNIQUE(flight_id, leg_seq))`
 - `required_positions(required_position_id PK, flight_leg_id FK, crew_position_id FK, min_count, UNIQUE(flight_leg_id, crew_position_id))`
-- `duty_periods(duty_period_id PK, crew_member_id FK, report_ts, release_ts, UNIQUE(crew_member_id, report_ts))`
+- `duty_periods(duty_period_id PK, crew_member_id FK, report_ts, release_ts, UNIQUE(crew_member_id, report_ts) WHERE status = 'ACTIVE')`
 - `leg_assignments(leg_assignment_id PK, duty_period_id FK, required_position_id FK, assignment_version, status)`
-- `absences(absence_id PK, crew_member_id FK, absence_type, start_ts, end_ts, report_ref UNIQUE)`
-- `roster_swaps(roster_swap_id PK, swap_ref UNIQUE, requested_ts, status)`
-- `swap_items(swap_item_id PK, roster_swap_id FK, outgoing_assignment_id FK, replacement_assignment_id FK NULL, UNIQUE(roster_swap_id, outgoing_assignment_id))`
+- `absences(absence_id PK, crew_member_id FK, absence_type, start_ts, end_ts, report_ref UNIQUE)` *(from requirements R08)*
+- `roster_swaps(roster_swap_id PK, swap_ref UNIQUE, requested_ts, status)` *(from requirements R09)*
+- `swap_items(swap_item_id PK, roster_swap_id FK, outgoing_assignment_id FK, replacement_assignment_id FK NULL, UNIQUE(roster_swap_id, outgoing_assignment_id))` *(from requirements R09)*
 
 Every determinant is now a candidate key. All tables are in 3NF.
 
@@ -166,24 +172,27 @@ Problems:
 
 - `capt_req`, `fo_req`, `purser_req`, `fa_req` are a repeating group by position.
 - `arabic_needed`, `french_needed` are a repeating group by language.
-- `assigned_crew` and `qualified_crew` are multi-valued cells. A rating expiry hides inside text.
-- The row says a leg is staffed even when a rating has expired (leg 1, crew 1002). The data cannot
-  enforce the rule.
+- `route` (`CAI-ASW`) is a composite non-atomic cell packing departure and arrival airports together.
+- `assigned_crew` and `qualified_crew` are multi-valued cells. Rating types and expiries hide inside text.
+- The row says a leg is staffed even when a pilot lacks the leg's aircraft rating (`MS410`, crew `1008` holds `B737` on an `A320` leg) or holds a rating expiring within 30 days (`MS301`, crew `1002` expires `2026-12-11`). The unnormalized structure cannot enforce or query these rules.
 
 ### B.2 First normal form (1NF)
 
-Atomic cells, no repeating groups, one row per fact.
+Atomic cells (including splitting `route` into `dep_airport` and `arr_airport`), no repeating groups, one row per fact.
 
 **`LEG_REQ_1NF`** — PK (`flight_no`, `leg_seq`, `leg_date`, `position_code`)
 
-| flight_no | leg_seq | leg_date | position_code | min_count | route | aircraft | dep_ts |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| MS301 | 1 | 2026-12-02 | CPT | 1 | CAI-ASW | B737 | 2026-12-02 08:00 |
-| MS301 | 1 | 2026-12-02 | FO | 1 | CAI-ASW | B737 | 2026-12-02 08:00 |
-| MS301 | 1 | 2026-12-02 | FA | 2 | CAI-ASW | B737 | 2026-12-02 08:00 |
-| MS301 | 2 | 2026-12-02 | CPT | 1 | ASW-CAI | B737 | 2026-12-02 11:00 |
-| MS301 | 2 | 2026-12-02 | FO | 1 | ASW-CAI | B737 | 2026-12-02 11:00 |
-| MS301 | 2 | 2026-12-02 | FA | 2 | ASW-CAI | B737 | 2026-12-02 11:00 |
+| flight_no | leg_seq | leg_date | position_code | min_count | dep_airport | arr_airport | aircraft | dep_ts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| MS301 | 1 | 2026-12-02 | CPT | 1 | CAI | ASW | B737 | 2026-12-02 08:00 |
+| MS301 | 1 | 2026-12-02 | FO | 1 | CAI | ASW | B737 | 2026-12-02 08:00 |
+| MS301 | 1 | 2026-12-02 | FA | 2 | CAI | ASW | B737 | 2026-12-02 08:00 |
+| MS301 | 2 | 2026-12-02 | CPT | 1 | ASW | CAI | B737 | 2026-12-02 11:00 |
+| MS301 | 2 | 2026-12-02 | FO | 1 | ASW | CAI | B737 | 2026-12-02 11:00 |
+| MS301 | 2 | 2026-12-02 | FA | 2 | ASW | CAI | B737 | 2026-12-02 11:00 |
+| MS410 | 1 | 2026-12-03 | CPT | 1 | CAI | HBE | A320 | 2026-12-03 07:00 |
+| MS410 | 1 | 2026-12-03 | FO | 1 | CAI | HBE | A320 | 2026-12-03 07:00 |
+| MS410 | 1 | 2026-12-03 | FA | 1 | CAI | HBE | A320 | 2026-12-03 07:00 |
 
 **`LEG_ASSIGN_1NF`** — PK (`flight_no`, `leg_seq`, `leg_date`, `crew_no`)
 
@@ -191,9 +200,15 @@ Atomic cells, no repeating groups, one row per fact.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | MS301 | 1 | 2026-12-02 | 1001 | Nadia Farouk | CPT | CPT | 2026-12-02 06:00 | 2026-12-02 12:30 |
 | MS301 | 1 | 2026-12-02 | 1002 | Omar Selim | FO | FO | 2026-12-02 06:00 | 2026-12-02 12:30 |
-| MS301 | 1 | 2026-12-02 | 1003 | Hala Nabil | FA | FAS | 2026-12-02 06:00 | 2026-12-02 12:30 |
-| MS301 | 1 | 2026-12-02 | 1004 | Karim Adel | FA | FAS | 2026-12-02 06:00 | 2026-12-02 12:30 |
-| MS301 | 2 | 2026-12-02 | 1005 | Dina Samir | FA | FAS | 2026-12-02 06:00 | 2026-12-02 12:30 |
+| MS301 | 1 | 2026-12-02 | 1003 | Hala Nabil | FA | FA | 2026-12-02 06:00 | 2026-12-02 12:30 |
+| MS301 | 1 | 2026-12-02 | 1004 | Karim Adel | FA | FA | 2026-12-02 06:00 | 2026-12-02 12:30 |
+| MS301 | 2 | 2026-12-02 | 1001 | Nadia Farouk | CPT | CPT | 2026-12-02 06:00 | 2026-12-02 12:30 |
+| MS301 | 2 | 2026-12-02 | 1002 | Omar Selim | FO | FO | 2026-12-02 06:00 | 2026-12-02 12:30 |
+| MS301 | 2 | 2026-12-02 | 1003 | Hala Nabil | FA | FA | 2026-12-02 06:00 | 2026-12-02 12:30 |
+| MS301 | 2 | 2026-12-02 | 1005 | Dina Samir | FA | FA | 2026-12-02 06:00 | 2026-12-02 12:30 |
+| MS410 | 1 | 2026-12-03 | 1007 | Tarek Mansour | CPT | CPT | 2026-12-03 05:30 | 2026-12-03 10:10 |
+| MS410 | 1 | 2026-12-03 | 1008 | Rami Naguib | FO | FO | 2026-12-03 05:30 | 2026-12-03 10:10 |
+| MS410 | 1 | 2026-12-03 | 1009 | Salma Ashraf | FA | FA | 2026-12-03 05:30 | 2026-12-03 10:10 |
 
 **`LEG_LANG_1NF`** — PK (`flight_no`, `leg_seq`, `leg_date`, `language_code`)
 
@@ -204,6 +219,8 @@ Atomic cells, no repeating groups, one row per fact.
 | MS301 | 2 | 2026-12-02 | ARA | 2 | 4 |
 | MS301 | 2 | 2026-12-02 | ENG | 2 | 4 |
 | MS301 | 2 | 2026-12-02 | FRA | 1 | 3 |
+| MS410 | 1 | 2026-12-03 | ARA | 1 | 4 |
+| MS410 | 1 | 2026-12-03 | ENG | 1 | 4 |
 
 **`CREW_QUAL_1NF`** — PK (`crew_no`, `qual_code`, `issuer`, `issuance_ref`)
 
@@ -213,35 +230,38 @@ Atomic cells, no repeating groups, one row per fact.
 | 1002 | B737 | B737 | ECAA | TR-1002-2019 | 2019-12-12 | 2026-12-11 |
 | 1003 | A320 | A320 | ECAA | TR-1003-2021 | 2021-07-01 | 2028-06-30 |
 | 1005 | B737 | B737 | ECAA | TR-1005-2023 | 2023-04-01 | 2027-02-28 |
+| 1007 | A320 | A320 | ECAA | TR-1007-2022 | 2022-06-01 | 2029-05-31 |
+| 1008 | B737 | B737 | ECAA | TR-1008-2023 | 2023-08-01 | 2028-08-01 |
 
 ### B.3 Second normal form (2NF)
 
 | Relation | Partial dependency | Fix |
 | --- | --- | --- |
-| `LEG_REQ_1NF` | route, aircraft, dep_ts depend on the leg only, not on `position_code` | Split the leg facts from the position requirement. |
-| `LEG_ASSIGN_1NF` | crew_name and assigned_rank depend on `crew_no`; dep_ts depends on the leg; report_ts and release_ts depend on (crew_no, leg_date) | Split crew facts, leg facts, duty facts and the placement. |
-| `LEG_LANG_1NF` | no violation, every attribute depends on the whole key | Keep. |
-| `CREW_QUAL_1NF` | aircraft_type depends on `qual_code` | Move to the qualification type relation. |
+| `LEG_REQ_1NF` | `dep_airport`, `arr_airport`, `aircraft`, `dep_ts` depend on the leg `(flight_no, leg_seq, leg_date)` only, not on `position_code` | Split leg facts from the position requirement. |
+| `LEG_ASSIGN_1NF` | `crew_name` and `assigned_rank` depend on `crew_no`; `report_ts` and `release_ts` describe the crew member's duty period rather than the individual leg | Split crew facts, duty facts, and the placement. |
+| `LEG_LANG_1NF` | no violation; every attribute depends on the full key | Keep. |
+| `CREW_QUAL_1NF` | `aircraft_type` depends on `qual_code` alone | Move `aircraft_type` to the qualification type relation. |
 
 Result:
 
-- `FLIGHT_LEG(flight_no, leg_seq, leg_date → route, aircraft, dep_ts, arr_ts)`
+- `FLIGHT_LEG(flight_no, leg_seq, leg_date → dep_airport, arr_airport, aircraft, dep_ts, arr_ts)`
 - `LEG_REQUIREMENT(flight_no, leg_seq, leg_date, position_code → min_count)`
 - `CREW(crew_no → crew_name, assigned_rank)`
-- `DUTY(crew_no, leg_date → report_ts, release_ts)`
-- `PLACEMENT(flight_no, leg_seq, leg_date, crew_no → position_code)`
+- `DUTY(crew_no, report_ts → release_ts)`
+- `PLACEMENT(flight_no, leg_seq, leg_date, crew_no → report_ts, position_code)`
 - `LANG_REQ(flight_no, leg_seq, leg_date, language_code → min_speakers, min_level)`
-- `QUAL(qual_code → aircraft_type, issue_date, expiry_date, issuer, issuance_ref)` keeps the full key where the key is (`crew_no`, `qual_code`, `issuer`, `issuance_ref`).
+- `QUAL_TYPE(qual_code → aircraft_type)`
+- `CREW_QUAL(crew_no, qual_code, issuer, issuance_ref → issue_date, expiry_date)`
 
 ### B.4 Third normal form (3NF)
 
 | Relation | Transitive dependency | Fix |
 | --- | --- | --- |
-| `FLIGHT_LEG` | aircraft → fleet facts; route airports → airport facts | `aircraft_types`, `airports`, `flights`, `flight_legs` |
-| `LEG_REQUIREMENT` | position_code → position name | `crew_positions`, `required_positions` |
-| `CREW` | assigned_rank → rank name | `ranks`, `crew_members` |
-| `PLACEMENT` | crew and leg facts repeat on each placement | `required_positions`, `leg_assignments`, `duty_periods` |
-| `QUAL` | qual_code → aircraft_type, and crew_no → crew facts | `qualification_types`, `crew_qualifications`, `crew_members` |
+| `FLIGHT_LEG` | `aircraft → family`; `dep_airport / arr_airport → airport_name`; `(flight_no, leg_date) → flight header` | `aircraft_types`, `airports`, `flights`, `flight_legs` |
+| `LEG_REQUIREMENT` | `position_code → position_name` | `crew_positions`, `required_positions` |
+| `CREW` | `assigned_rank → rank_name` | `ranks`, `crew_members` |
+| `PLACEMENT` | `position_code` references `LEG_REQUIREMENT`, `(crew_no, report_ts)` references `DUTY` | `required_positions`, `leg_assignments`, `duty_periods` |
+| `QUAL_TYPE`, `CREW_QUAL` | `aircraft_type → family` | `qualification_types`, `crew_qualifications`, `aircraft_types` |
 
 Final tables after renaming:
 

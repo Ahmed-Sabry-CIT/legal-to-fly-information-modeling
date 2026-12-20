@@ -48,7 +48,7 @@ The solution delivers four connected components:
 
 Key facts verified on 19 December 2026 from an empty database (`outputs/e2e_reproduction_log.txt`):
 
-- **17 tables in strict 3NF**, 21 foreign keys (16 `RESTRICT`, 5 `CASCADE`), 15 natural `UNIQUE` constraints, 41 `CHECK` constraints, 1 GiST `EXCLUDE` constraint, 8 PL/pgSQL triggers, 2 validation functions, 19 explicit indexes.
+- **17 tables in strict 3NF**, 21 foreign keys (16 `RESTRICT`, 5 `CASCADE`), 15 natural `UNIQUE` constraints, 41 `CHECK` constraints, 1 GiST `EXCLUDE` constraint, 8 PL/pgSQL triggers, 2 validation functions, 19 explicit B-tree indexes (20 non-PK/UK indexes including GiST).
 - **Seed data**: 17 tables populated, 15+ rows per core table, exact re-run idempotency, zero broken foreign keys, zero unintended rest violations. Trigger side effects: 75 `ACTIVE`, 1 `FLAGGED` (assignment 27 from sick call ABS-2026-001), 2 `SUPERSEDED` (chain v1 → v2 → v3).
 - **Queries**: 9 of 9 executed without error (3 mandatory + 6 extended), deterministic output, row counts identical to the logged results: MQ1 = 3, MQ2 = 15 (17 open slots), MQ3 = 3, EQ4 = 2, EQ5 = 2, EQ6 = 6, EQ7 = 63, EQ8 = 9, EQ9 = 1.
 - **Test suites**: DDL verification T01–T24 passed; rewritten edge-case suite passed; both run in rolled-back transactions and leave the seed row counts unchanged.
@@ -117,7 +117,7 @@ Weak entities: `duty_periods` uses partial key `report_ts` with natural key (`cr
 
 `normalization.md` normalizes two raw operational forms step by step:
 
-**Form A — Monthly Crew Roster Sheet.** UNF has repeating leg columns (`leg_1..leg_3`) and a multi-valued qualification cell. 1NF splits into `ROSTER_1NF` and `CREW_QUAL_1NF` with atomic cells. 2NF removes partial dependencies into `CREW`, `FLIGHT_LEG`, `DUTY`, `ASSIGNMENT` and `CREW_QUAL`. 3NF removes transitive dependencies: `rank_code → rank_name`, `home_base → base_airport`, `aircraft_type → family`, `qual_code → qual_name, aircraft_type`, producing the final tables `ranks`, `airports`, `bases`, `crew_members`, `aircraft_types`, `qualification_types`, `crew_qualifications`, `crew_positions`, `flights`, `flight_legs`, `required_positions`, `duty_periods`, `leg_assignments`, `absences`, `roster_swaps`, `swap_items`.
+**Form A — Monthly Crew Roster Sheet.** UNF has repeating leg columns (`leg_1..leg_3`) and a multi-valued qualification cell. 1NF splits into `ROSTER_1NF` and `CREW_QUAL_1NF` with atomic cells. 2NF removes partial dependencies into `CREW`, `FLIGHT_LEG`, `DUTY`, `ASSIGNMENT`, `QUAL_TYPE` and `CREW_QUAL`. 3NF removes transitive dependencies: `rank_code → rank_name`, `home_base → base_airport`, `aircraft_type → family`, `dep_airport / arr_airport → airport_name`, `position_code → position_name`, producing the normalized operational tables alongside the disruption entities (`absences`, `roster_swaps`, `swap_items`) and the M:N resolution `rank_position_eligibilities` (17 tables in strict 3NF).
 
 **Form B — Flight Leg Qualification Matrix.** Position requirement columns (`capt_req`, `fo_req`, ...) and language columns (`arabic_needed`, `french_needed`, ...) are repeating groups; `assigned_crew` and `qualified_crew` hold multi-valued text. 1NF creates `LEG_REQ_1NF`, `LEG_ASSIGN_1NF`, `LEG_LANG_1NF` and `CREW_QUAL_1NF`; 2NF removes partial dependencies; 3NF produces `required_positions`, `crew_positions`, `leg_assignments` and the credential tables. Language route minimums remain a client decision (Q11) with a prepared extension table (CR-4).
 
@@ -177,7 +177,7 @@ All 21 foreign keys use `ON UPDATE RESTRICT`. `ON DELETE RESTRICT` protects regu
 
 ### 6.2 Index alignment
 
-PostgreSQL indexes PK and UNIQUE columns automatically but not foreign keys. The DDL adds 19 explicit indexes: the GiST exclusion, 2 partial unique indexes and 17 performance indexes (for example `idx_flight_legs_aircraft_sched` for MQ1, `idx_crew_quals_active_expiry` for MQ3 and MQ1, `idx_duty_periods_crew_release` for the rest join, `idx_leg_assignments_req_pos_active` for MQ2, `idx_absences_crew_window` for EQ5). Full mapping is in `physical_ddl_and_defense_guide.md` §2.
+PostgreSQL indexes PK and UNIQUE columns automatically but not foreign keys. The DDL adds 20 non-PK/UK indexes: 1 GiST exclusion constraint index plus 19 explicit B-tree indexes (2 partial unique indexes and 17 performance indexes — for example `idx_flight_legs_aircraft_sched` for MQ1, `idx_crew_quals_active_expiry` for MQ3 and MQ1, `idx_duty_periods_crew_release` for the rest join, `idx_leg_assignments_req_pos_active` for MQ2, `idx_absences_crew_window` for EQ5). Full mapping is in `physical_ddl_and_defense_guide.md` §2.
 
 ![Constraint and trigger enforcement architecture](diagrams/constraint_trigger_architecture.svg)
 
