@@ -1,0 +1,308 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" width="1200" height="790" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrow-sync" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrow-async" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-ext" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-db" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="1200" height="790" fill="#ffffff" rx="8"/>
+
+  <!-- Header Banner -->
+  <rect x="16" y="12" width="1168" height="50" rx="8" fill="#0f294a"/>
+  <text x="32" y="34" fill="#ffffff" font-size="16" font-weight="700">Legal to Fly: Airline Crew Rostering — Production Microservices System Architecture</text>
+  <text x="32" y="52" fill="#cbd5e1" font-size="11">5 Business-Area Services · Database per Service (17 3NF PostgreSQL 15+ Tables) · Sync REST/gRPC vs. Async Kafka Event Bus · Redis Cache &amp; External Systems</text>
+
+  <!-- ==================== TIER 1: CLIENTS ==================== -->
+  <rect x="16" y="72" width="1168" height="74" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="28" y="88" fill="#475569" font-size="10" font-weight="700" letter-spacing="0.6">TIER 1 · CLIENT APPLICATIONS</text>
+
+  <!-- Client 1: Crew Mobile App -->
+  <rect x="145" y="96" width="250" height="42" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.3" filter="url(#shadow)"/>
+  <text x="270" y="114" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">Crew Mobile App (iOS / Android)</text>
+  <text x="270" y="130" text-anchor="middle" fill="#475569" font-size="9.5">View roster · Request swaps · Report sick leave</text>
+
+  <!-- Client 2: Operations Web Portal -->
+  <rect x="475" y="96" width="250" height="42" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.3" filter="url(#shadow)"/>
+  <text x="600" y="114" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">Operations Web Portal (React SPA)</text>
+  <text x="600" y="130" text-anchor="middle" fill="#475569" font-size="9.5">Roster Planner &amp; Ops Controller · MQ1/MQ2 · Swaps</text>
+
+  <!-- Client 3: Admin & Compliance Console -->
+  <rect x="805" y="96" width="250" height="42" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.3" filter="url(#shadow)"/>
+  <text x="930" y="114" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">Admin &amp; Compliance Console (Web)</text>
+  <text x="930" y="130" text-anchor="middle" fill="#475569" font-size="9.5">Qual Admin (MQ3) · Compliance Officer (EQ4–EQ9)</text>
+
+  <!-- ==================== TIER 2: EDGE, IDP & CACHE ==================== -->
+  <!-- Identity Provider (External Left) -->
+  <rect x="24" y="176" width="235" height="62" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="141" y="195" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">Identity Provider (External)</text>
+  <text x="141" y="211" text-anchor="middle" fill="#047857" font-size="10" font-weight="600">Keycloak / Azure AD (OIDC / OAuth2)</text>
+  <text x="141" y="227" text-anchor="middle" fill="#475569" font-size="9">RS256 JWT issuance · 5 role claims · JWKS</text>
+
+  <!-- API Gateway (Center) -->
+  <rect x="365" y="172" width="470" height="68" rx="8" fill="#1e3a8a" stroke="#0f172a" stroke-width="1.3" filter="url(#shadow)"/>
+  <text x="600" y="194" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">API Gateway (Kong / NGINX Ingress)</text>
+  <text x="600" y="212" text-anchor="middle" fill="#bfdbfe" font-size="10">TLS 1.3 Termination · JWT Validation · RBAC Route Guards · Rate Limiting</text>
+  <text x="600" y="228" text-anchor="middle" fill="#93c5fd" font-size="9.5">Idempotency-Key Enforcement · BFF Aggregation · Routing to 5 Services</text>
+
+  <!-- Redis Cache (Right) -->
+  <rect x="940" y="176" width="235" height="62" rx="7" fill="#f0fdf4" stroke="#10b981" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="1057" y="195" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">Distributed Cache (Redis Cluster)</text>
+  <text x="1057" y="211" text-anchor="middle" fill="#047857" font-size="9.5">Hot lookups: airports, aircraft, ranks, RPE</text>
+  <text x="1057" y="227" text-anchor="middle" fill="#475569" font-size="9">MQ1/MQ2 projections · Swap idempotency keys</text>
+
+  <!-- Arrows: Clients -> API Gateway (Sync HTTPS/REST) -->
+  <path d="M 270 138 L 270 156 L 460 156 L 460 170" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow-sync)"/>
+  <text x="360" y="152" text-anchor="middle" fill="#1d4ed8" font-size="9" font-weight="600">HTTPS/REST (JWT)</text>
+  <path d="M 600 138 L 600 170" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow-sync)"/>
+  <text x="646" y="158" text-anchor="middle" fill="#1d4ed8" font-size="9" font-weight="600">HTTPS/REST</text>
+  <path d="M 930 138 L 930 156 L 740 156 L 740 170" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow-sync)"/>
+  <text x="840" y="152" text-anchor="middle" fill="#1d4ed8" font-size="9" font-weight="600">HTTPS/REST (JWT)</text>
+
+  <!-- Arrows: API Gateway <-> IdP and API Gateway <-> Redis -->
+  <path d="M 365 206 L 261 206" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arrow-ext)" marker-start="url(#arrow-ext)"/>
+  <text x="313" y="198" text-anchor="middle" fill="#047857" font-size="8.8" font-weight="600">OIDC / JWKS</text>
+  <text x="313" y="219" text-anchor="middle" fill="#047857" font-size="8.2">Token verify</text>
+
+  <path d="M 835 206 L 938 206" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arrow-ext)" marker-start="url(#arrow-ext)"/>
+  <text x="886" y="198" text-anchor="middle" fill="#047857" font-size="8.8" font-weight="600">Rate/Idemp.</text>
+  <text x="886" y="219" text-anchor="middle" fill="#047857" font-size="8.2">Read cache</text>
+
+  <!-- ==================== TIER 3: 5 BUSINESS-AREA MICROSERVICES ==================== -->
+  <rect x="16" y="274" width="1168" height="260" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="24" y="268" width="490" height="14" rx="3" fill="#f8fafc"/>
+  <text x="30" y="279" fill="#475569" font-size="9.5" font-weight="700" letter-spacing="0.4">TIER 3 · 5 DOMAIN MICROSERVICES (mTLS gRPC/REST) &amp; 5 POSTGRESQL DBs (17 TABLES)</text>
+
+  <!-- Routing Bar from Gateway to all 5 services -->
+  <line x1="130" y1="256" x2="1070" y2="256" stroke="#1d4ed8" stroke-width="1.6"/>
+  <line x1="600" y1="240" x2="600" y2="256" stroke="#1d4ed8" stroke-width="1.6"/>
+  <line x1="130" y1="256" x2="130" y2="294" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-sync)"/>
+  <line x1="365" y1="256" x2="365" y2="294" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-sync)"/>
+  <line x1="600" y1="256" x2="600" y2="294" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-sync)"/>
+  <line x1="835" y1="256" x2="835" y2="294" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-sync)"/>
+  <line x1="1070" y1="256" x2="1070" y2="294" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-sync)"/>
+
+  <text x="200" y="251" text-anchor="middle" fill="#1d4ed8" font-size="8.4" font-weight="600">REST: /crew, /ranks</text>
+  <text x="435" y="251" text-anchor="middle" fill="#1d4ed8" font-size="8.4" font-weight="600">REST: /qualifications</text>
+  <text x="668" y="251" text-anchor="middle" fill="#1d4ed8" font-size="8.4" font-weight="600">REST: /flights, /legs</text>
+  <text x="905" y="251" text-anchor="middle" fill="#1d4ed8" font-size="8.4" font-weight="600">REST: /duties, /roster</text>
+  <text x="1118" y="251" text-anchor="middle" fill="#1d4ed8" font-size="8.4" font-weight="600">/swaps, /absences</text>
+
+  <!-- SERVICE 1: Crew Directory & Eligibility -->
+  <rect x="28" y="296" width="204" height="92" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="28" y="296" width="204" height="24" rx="7" fill="#dbeafe"/>
+  <text x="130" y="312" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">1. Crew Directory &amp; Eligibility</text>
+  <text x="130" y="334" text-anchor="middle" fill="#334155" font-size="9">Crew profiles · Ranks · Home bases</text>
+  <text x="130" y="348" text-anchor="middle" fill="#334155" font-size="9">Rank-to-position eligibility (R05)</text>
+  <text x="130" y="362" text-anchor="middle" fill="#64748b" font-size="8.5">Soft retirement · Base lookup (R07)</text>
+  <text x="130" y="378" text-anchor="middle" fill="#1d4ed8" font-size="8.5" font-weight="600">gRPC: VerifyRankEligibility()</text>
+
+  <!-- SERVICE 2: Qualification & Licensing -->
+  <rect x="263" y="296" width="204" height="92" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="263" y="296" width="204" height="24" rx="7" fill="#dbeafe"/>
+  <text x="365" y="312" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">2. Qualification &amp; Licensing</text>
+  <text x="365" y="334" text-anchor="middle" fill="#334155" font-size="9">Type ratings · Medical · Lang · SEP</text>
+  <text x="365" y="348" text-anchor="middle" fill="#334155" font-size="9">Q9 overlapping renewals &amp; revokes</text>
+  <text x="365" y="362" text-anchor="middle" fill="#64748b" font-size="8.5">30-day expiry alerts (MQ3 / R04)</text>
+  <text x="365" y="378" text-anchor="middle" fill="#1d4ed8" font-size="8.5" font-weight="600">gRPC: ValidateCredentials()</text>
+
+  <!-- SERVICE 3: Flight Schedule & Staffing -->
+  <rect x="498" y="296" width="204" height="92" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="498" y="296" width="204" height="24" rx="7" fill="#dbeafe"/>
+  <text x="600" y="312" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">3. Flight Schedule &amp; Staffing</text>
+  <text x="600" y="334" text-anchor="middle" fill="#334155" font-size="9">Airports · Fleet · Flights · Legs</text>
+  <text x="600" y="348" text-anchor="middle" fill="#334155" font-size="9">Required positions &amp; min_count</text>
+  <text x="600" y="362" text-anchor="middle" fill="#64748b" font-size="8.5">Retiming &amp; aircraft swaps (R10)</text>
+  <text x="600" y="378" text-anchor="middle" fill="#1d4ed8" font-size="8.5" font-weight="600">gRPC: GetLegStaffingSpec()</text>
+
+  <!-- SERVICE 4: Duty & Roster Execution -->
+  <rect x="733" y="296" width="204" height="92" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="733" y="296" width="204" height="24" rx="7" fill="#dbeafe"/>
+  <text x="835" y="312" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">4. Duty &amp; Roster Execution</text>
+  <text x="835" y="334" text-anchor="middle" fill="#334155" font-size="9">GiST overlap (R02) · 12h Rest Strategy</text>
+  <text x="835" y="348" text-anchor="middle" fill="#334155" font-size="9">Versioned assignments (R05/R06)</text>
+  <text x="835" y="362" text-anchor="middle" fill="#64748b" font-size="8.5">MQ1/MQ2 · EQ4/EQ7/EQ8/EQ9</text>
+  <text x="835" y="378" text-anchor="middle" fill="#1d4ed8" font-size="8.5" font-weight="600">gRPC: ExecuteSwapAssignments()</text>
+
+  <!-- SERVICE 5: Disruption & Roster Swap -->
+  <rect x="968" y="296" width="204" height="92" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="968" y="296" width="204" height="24" rx="7" fill="#dbeafe"/>
+  <text x="1070" y="312" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">5. Disruption &amp; Roster Swap</text>
+  <text x="1070" y="334" text-anchor="middle" fill="#334155" font-size="9">Sick calls (R08) · Swap State Machine</text>
+  <text x="1070" y="348" text-anchor="middle" fill="#334155" font-size="9">Swap Saga Orchestrator (R09)</text>
+  <text x="1070" y="362" text-anchor="middle" fill="#64748b" font-size="8.5">Chained swap lineage (EQ6 / EQ5)</text>
+  <text x="1070" y="378" text-anchor="middle" fill="#1d4ed8" font-size="8.5" font-weight="600">Outbox Publisher + Saga Guard</text>
+
+  <!-- Inter-service Synchronous gRPC arrows (clean horizontal lane with opaque label pills) -->
+  <path d="M 968 370 L 950 370 L 950 404 L 890 404 L 890 390" fill="none" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrow-sync)"/>
+  <path d="M 733 372 L 716 372 L 716 404 L 656 404 L 656 390" fill="none" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrow-sync)"/>
+  <path d="M 780 390 L 780 417 L 420 417 L 420 390" fill="none" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrow-sync)"/>
+  <path d="M 1018 390 L 1018 430 L 180 430 L 180 390" fill="none" stroke="#1d4ed8" stroke-width="1.3" marker-end="url(#arrow-sync)"/>
+
+  <!-- DB Arrows from Services (placed cleanly at left side of each card) -->
+  <line x1="64" y1="388" x2="64" y2="443" stroke="#475569" stroke-width="1.3" marker-end="url(#arrow-db)"/>
+  <line x1="298" y1="388" x2="298" y2="443" stroke="#475569" stroke-width="1.3" marker-end="url(#arrow-db)"/>
+  <line x1="534" y1="388" x2="534" y2="443" stroke="#475569" stroke-width="1.3" marker-end="url(#arrow-db)"/>
+  <line x1="762" y1="388" x2="762" y2="443" stroke="#475569" stroke-width="1.3" marker-end="url(#arrow-db)"/>
+  <line x1="1126" y1="388" x2="1126" y2="443" stroke="#475569" stroke-width="1.3" marker-end="url(#arrow-db)"/>
+
+  <!-- Clean white pill labels over gRPC lanes -->
+  <rect x="860" y="395" width="142" height="13" rx="3" fill="#f8fafc"/>
+  <text x="931" y="405" text-anchor="middle" fill="#1d4ed8" font-size="8" font-weight="700">gRPC: CheckRest &amp; CommitSwap</text>
+
+  <rect x="646" y="395" width="76" height="13" rx="3" fill="#f8fafc"/>
+  <text x="684" y="405" text-anchor="middle" fill="#1d4ed8" font-size="8" font-weight="700">gRPC: LegSpec</text>
+
+  <rect x="444" y="408" width="212" height="13" rx="3" fill="#f8fafc"/>
+  <text x="550" y="418" text-anchor="middle" fill="#1d4ed8" font-size="8" font-weight="700">gRPC: BatchValidateCredentials (MQ1 &amp; Swap)</text>
+
+  <rect x="202" y="421" width="184" height="13" rx="3" fill="#f8fafc"/>
+  <text x="294" y="431" text-anchor="middle" fill="#1d4ed8" font-size="8" font-weight="700">gRPC: VerifyRankEligibility &amp; ActiveCrew</text>
+
+  <!-- ==================== 5 DEDICATED POSTGRESQL DBs ==================== -->
+
+  <!-- DB 1 -->
+  <rect x="28" y="445" width="204" height="78" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+  <ellipse cx="130" cy="445" rx="102" ry="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+  <text x="130" y="463" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">crew_directory_db (PG 15+)</text>
+  <text x="130" y="477" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="600">5 Tables Owned:</text>
+  <text x="130" y="490" text-anchor="middle" fill="#475569" font-size="8.2">ranks · bases · crew_positions</text>
+  <text x="130" y="502" text-anchor="middle" fill="#475569" font-size="8.2">rank_position_eligibilities</text>
+  <text x="130" y="514" text-anchor="middle" fill="#475569" font-size="8.2">crew_members</text>
+
+  <!-- DB 2 -->
+  <rect x="263" y="445" width="204" height="78" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+  <ellipse cx="365" cy="445" rx="102" ry="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+  <text x="365" y="463" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">qualification_db (PG 15+)</text>
+  <text x="365" y="477" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="600">2 Tables Owned:</text>
+  <text x="365" y="492" text-anchor="middle" fill="#475569" font-size="8.4">qualification_types</text>
+  <text x="365" y="506" text-anchor="middle" fill="#475569" font-size="8.4">crew_qualifications (+ outbox)</text>
+
+  <!-- DB 3 -->
+  <rect x="498" y="445" width="204" height="78" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+  <ellipse cx="600" cy="445" rx="102" ry="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+  <text x="600" y="463" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">flight_ops_db (PG 15+)</text>
+  <text x="600" y="477" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="600">5 Tables Owned:</text>
+  <text x="600" y="490" text-anchor="middle" fill="#475569" font-size="8.2">airports · aircraft_types</text>
+  <text x="600" y="502" text-anchor="middle" fill="#475569" font-size="8.2">flights · flight_legs</text>
+  <text x="600" y="514" text-anchor="middle" fill="#475569" font-size="8.2">required_positions (+ outbox)</text>
+
+  <!-- DB 4 -->
+  <rect x="733" y="445" width="204" height="78" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+  <ellipse cx="835" cy="445" rx="102" ry="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+  <text x="835" y="463" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">rostering_db (PG 15+ btree_gist)</text>
+  <text x="835" y="477" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="600">2 Tables Owned:</text>
+  <text x="835" y="492" text-anchor="middle" fill="#475569" font-size="8.4">duty_periods (GiST EXCLUDE)</text>
+  <text x="835" y="506" text-anchor="middle" fill="#475569" font-size="8.4">leg_assignments (+ CQRS views)</text>
+
+  <!-- DB 5 -->
+  <rect x="968" y="445" width="204" height="78" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+  <ellipse cx="1070" cy="445" rx="102" ry="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+  <text x="1070" y="463" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">disruption_db (PG 15+)</text>
+  <text x="1070" y="477" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="600">3 Tables Owned:</text>
+  <text x="1070" y="490" text-anchor="middle" fill="#475569" font-size="8.3">absences · roster_swaps</text>
+  <text x="1070" y="504" text-anchor="middle" fill="#475569" font-size="8.3">swap_items (+ outbox_events)</text>
+
+  <!-- ==================== TIER 4: MESSAGE BROKER (KAFKA) ==================== -->
+  <rect x="48" y="566" width="1104" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="600" y="587" text-anchor="middle" fill="#92400e" font-size="13" font-weight="700">Asynchronous Event Bus &amp; Message Broker (Apache Kafka / RabbitMQ + Dead-Letter Queues)</text>
+  <text x="600" y="605" text-anchor="middle" fill="#b45309" font-size="9.8">Topics: crew.events · qualification.events · flight.schedule.events · roster.compliance.events · disruption.swap.events</text>
+
+  <!-- Async Event Arrows between Services/Outbox and Kafka -->
+  <!-- S1 <-> Kafka -->
+  <path d="M 130 523 L 130 564" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="6,3" marker-end="url(#arrow-async)"/>
+  <text x="136" y="549" fill="#b45309" font-size="8.2" font-weight="600">Pub: CrewUpdated</text>
+
+  <!-- S2 -> Kafka -->
+  <path d="M 365 523 L 365 564" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="6,3" marker-end="url(#arrow-async)"/>
+  <text x="371" y="544" fill="#b45309" font-size="8.2" font-weight="600">Pub: QualificationRevoked,</text>
+  <text x="371" y="555" fill="#b45309" font-size="8.2" font-weight="600">CredentialExpiring30d</text>
+
+  <!-- S3 -> Kafka -->
+  <path d="M 600 523 L 600 564" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="6,3" marker-end="url(#arrow-async)"/>
+  <text x="606" y="544" fill="#b45309" font-size="8.2" font-weight="600">Pub: FlightLegRetimed,</text>
+  <text x="606" y="555" fill="#b45309" font-size="8.2" font-weight="600">LegAircraftSubstituted</text>
+
+  <!-- S4 <-> Kafka (Subscribes to R08/R10 & Publishes AssignmentFlagged) -->
+  <path d="M 835 564 L 835 525" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="6,3" marker-end="url(#arrow-async)" marker-start="url(#arrow-async)"/>
+  <text x="841" y="544" fill="#b45309" font-size="8.2" font-weight="600">Sub: R08/R10 disruptions</text>
+  <text x="841" y="555" fill="#b45309" font-size="8.2" font-weight="600">Pub: AssignmentFlagged</text>
+
+  <!-- S5 -> Kafka -->
+  <path d="M 1070 523 L 1070 564" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="6,3" marker-end="url(#arrow-async)"/>
+  <text x="1076" y="544" fill="#b45309" font-size="8.2" font-weight="600">Pub: AbsenceReported,</text>
+  <text x="1076" y="555" fill="#b45309" font-size="8.2" font-weight="600">SwapApproved</text>
+
+  <!-- Cache invalidation arrow from Kafka up to Redis on far right margin -->
+  <path d="M 1152 592 L 1188 592 L 1188 206 L 1177 206" fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arrow-async)"/>
+  <text x="1183" y="402" text-anchor="middle" fill="#b45309" font-size="8.3" font-weight="600" transform="rotate(-90,1183,402)">Async Event: Cache Invalidation</text>
+
+  <!-- ==================== TIER 5: ASYNC CONSUMERS & EXTERNAL SYSTEMS ==================== -->
+  <!-- Notification & Audit Worker -->
+  <rect x="48" y="652" width="248" height="68" rx="7" fill="#fff7ed" stroke="#ea580c" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="172" y="672" text-anchor="middle" fill="#9a3412" font-size="11" font-weight="700">Notification &amp; Audit Worker</text>
+  <text x="172" y="688" text-anchor="middle" fill="#7c2d12" font-size="9">(Stateless Kafka Consumer · 0 core tables)</text>
+  <text x="172" y="704" text-anchor="middle" fill="#475569" font-size="8.8">Dispatches alerts · Writes immutable audit logs</text>
+
+  <!-- External 1: SMS & Email Gateway -->
+  <rect x="345" y="652" width="248" height="68" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="469" y="672" text-anchor="middle" fill="#065f46" font-size="11" font-weight="700">SMS &amp; Email Gateway (External)</text>
+  <text x="469" y="688" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="600">Twilio SMS / SendGrid SMTP</text>
+  <text x="469" y="704" text-anchor="middle" fill="#475569" font-size="8.8">Swap approvals · 30d expiry &amp; sick-call alerts</text>
+
+  <!-- External 2: Object File Storage -->
+  <rect x="642" y="652" width="248" height="68" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="766" y="672" text-anchor="middle" fill="#065f46" font-size="11" font-weight="700">Object File Storage (External)</text>
+  <text x="766" y="688" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="600">AWS S3 / MinIO (Pre-Signed URLs)</text>
+  <text x="766" y="704" text-anchor="middle" fill="#475569" font-size="8.8">Class 1 Medical PDFs · Licenses · Sick notes</text>
+
+  <!-- External 3: IATA / ICAO Airport & Map Feed -->
+  <rect x="939" y="652" width="213" height="68" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="1045" y="672" text-anchor="middle" fill="#065f46" font-size="11" font-weight="700">Aviation Geo / Airport Feed</text>
+  <text x="1045" y="688" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="600">IATA/ICAO &amp; IANA TZ API</text>
+  <text x="1045" y="704" text-anchor="middle" fill="#475569" font-size="8.8">Syncs airport codes &amp; timezones</text>
+
+  <!-- Arrows Tier 4 -> Tier 5 -->
+  <path d="M 172 618 L 172 650" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="6,3" marker-end="url(#arrow-async)"/>
+  <text x="234" y="638" text-anchor="middle" fill="#b45309" font-size="8.5" font-weight="600">Sub: SwapApproved, Alerts</text>
+
+  <path d="M 296 686 L 343 686" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arrow-ext)"/>
+  <text x="320" y="677" text-anchor="middle" fill="#047857" font-size="8.2" font-weight="600">HTTPS</text>
+  <text x="320" y="698" text-anchor="middle" fill="#047857" font-size="8">Send</text>
+
+  <!-- S2/S5 -> S3 Object Storage (dotted green label) -->
+  <path d="M 766 650 L 766 632 L 450 632 L 450 618" fill="none" stroke="#059669" stroke-width="1.4" stroke-dasharray="3,3"/>
+  <text x="612" y="644" text-anchor="middle" fill="#047857" font-size="8.3" font-weight="600">HTTPS Pre-Signed Upload/Download (Qual &amp; Disruption Svc → S3)</text>
+
+  <!-- Airport Feed -> Flight Ops -->
+  <path d="M 1045 650 L 1045 632 L 915 632" fill="none" stroke="#059669" stroke-width="1.4" stroke-dasharray="3,3" marker-end="url(#arrow-ext)"/>
+  <text x="1028" y="644" text-anchor="middle" fill="#047857" font-size="8.2" font-weight="600">Scheduled Sync → Flight Ops</text>
+
+  <!-- ==================== LEGEND BAR ==================== -->
+  <rect x="16" y="734" width="1168" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="32" y="760" fill="#0f172a" font-size="10.5" font-weight="700">LEGEND:</text>
+
+  <line x1="95" y1="756" x2="145" y2="756" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-sync)"/>
+  <text x="154" y="760" fill="#1e3a8a" font-size="9.5" font-weight="600">Synchronous REST / gRPC (Request–Response)</text>
+
+  <line x1="405" y1="756" x2="455" y2="756" stroke="#d97706" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrow-async)"/>
+  <text x="464" y="760" fill="#92400e" font-size="9.5" font-weight="600">Asynchronous Event / Queue (Kafka / Outbox)</text>
+
+  <line x1="715" y1="756" x2="765" y2="756" stroke="#059669" stroke-width="1.8" stroke-dasharray="3,3" marker-end="url(#arrow-ext)"/>
+  <text x="774" y="760" fill="#065f46" font-size="9.5" font-weight="600">Cache / Identity / External System Integration</text>
+
+  <rect x="1015" y="746" width="14" height="18" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="1036" y="760" fill="#334155" font-size="9.5" font-weight="600">Owned PostgreSQL DB</text>
+</svg>

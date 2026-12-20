@@ -19,7 +19,7 @@ The relational implementation and test dataset are designed to answer core opera
  * Expiring Qualifications Alert: Flag crew members whose required qualifications expire within 30 days and who hold active roster assignments beyond that expiry date.
  * Extended Operational Queries (8+ Total): Monthly cumulative duty-hour violations, sick-call replacement candidates, chained swap audit history, home-base departure/return compliance, crew utilization by rank, and the flagged-assignment exception queue (`EQ4`–`EQ9`).
 📦 Project Deliverables & Repository Structure
-This repository organizes all four required project deliverables:
+This repository organizes all four required core deliverables plus the optional Bonus Deliverable 5 (System Design Document):
 legal-to-fly-information-modeling/
 ├── README.md
 ├── LICENSE
@@ -27,6 +27,8 @@ legal-to-fly-information-modeling/
     ├── docs/
     │   ├── solution_document.pdf            # Integrated final Solution Document (compiled 19 Dec)
     │   ├── solution_document.md             # Markdown source of the Solution Document
+    │   ├── system_design_document.pdf       # Bonus Deliverable 5: System Design Document (8 pages, +5 marks)
+    │   ├── system_design_document.md        # Markdown source of the Bonus System Design Document
     │   ├── problems_faced_log.md            # Problems Faced Log P1–P7
     │   ├── defense_readiness.md             # Surprise change matrix + dry-run oral Q&A (all 6 members)
     │   ├── requirements_analysis.md          # Business problem, 10+ client interview questions, assumptions, rules
@@ -84,6 +86,10 @@ legal-to-fly-information-modeling/
  * Verification fixes from the 19 Dec run: `tests/edge_case_tests.sql` rewritten for the 17-table schema (it still used the old 13-table `crew_rostering` names); `tests/ddl_verification_tests.sql` T24a now catches `restrict_violation` (`23001`) for `ON DELETE RESTRICT`.
  * Diagrams (SVG + Mermaid source in `docs/diagrams/src/`): `build_verification_pipeline.svg` (UML Activity: end-to-end build & verification pipeline), `surprise_business_rule_impact_matrix.svg`, `defense_walkthrough_map.svg`.
 
+🏛️ Bonus Deliverable 5 — Production System Design & Service Architecture (+5 Marks)
+ * System Design Document (8 pages, within the 8-page limit including diagrams): `airline-roster-db/docs/system_design_document.pdf` (+ Markdown source `airline-roster-db/docs/system_design_document.md`) — decomposes Legal to Fly into 5 business-area microservices (`Crew Directory & Eligibility`, `Qualification & Licensing`, `Flight Schedule & Staffing`, `Duty & Roster Execution`, `Disruption & Roster Swap`) with a 17/17 single-owner Table Ownership Matrix, hybrid sync/async cross-service `MQ1` query resolution, 5 domain-anchored design patterns (2 architectural + 3 OO: Database per Service + Outbox Pub/Sub, API Gateway + Repository, Strategy, State, Observer), the Idea #3 Critical Flow (*"Swap two crew members on a flight and check the rest and qualification rules"*) with fail-closed & Saga failure handling, 5-role security/RBAC design, and oral defense Q&A.
+ * Bonus Architecture, Pattern & Sequence Diagrams (vector SVG in `docs/diagrams/`): `bonus_system_architecture.svg`, `bonus_patterns_arch_classes.svg`, `bonus_patterns_oo_classes.svg`, `bonus_swap_critical_flow_sequence.svg`.
+
 > Diagram format note: all diagrams are delivered as vector SVG (or high-resolution PNG) with Mermaid sources kept in `docs/diagrams/src/`. Labels and row counts inside the diagrams are kept consistent with `sql/03_queries.sql` and `outputs/query_results.txt`.
 
 🚀 Quick Start
@@ -97,5 +103,6 @@ legal-to-fly-information-modeling/
  * [x] Business Rule Enforcement Matrix: Explicit documentation of where each rest, duty-hour, and qualification rule is enforced (DDL constraints, triggers, or query/application layer).
  * [x] End-to-End Reproducibility: Schema, seed, 9 queries, DDL suite (T01–T24) and edge-case suite ran cleanly from an empty database on 19 Dec 2026 (`outputs/e2e_reproduction_log.txt`).
  * [x] Edge-Case Test Coverage: Minimum 15 records in primary tables covering expired medicals/ratings, insufficient rest windows, overlapping swaps, and missing leg positions.
+ * [x] Bonus Deliverable 5 (System Design Document ≤ 8 Pages): 5 microservices owning all 17 core tables, full architecture diagram (sync vs. async), cross-service `MQ1` resolution, 5 design patterns with UML class diagrams, Idea #3 crew-swap critical flow sequence diagram with failure handling, and 5-role security matrix.
 
 

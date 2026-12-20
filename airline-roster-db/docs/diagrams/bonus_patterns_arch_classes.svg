@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 365" width="1160" height="365" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="uml-assoc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1d4ed8" stroke-width="1.5"/>
+    </marker>
+    <marker id="uml-impl" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1 L 10.5 6 L 1 11 Z" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="365" fill="#ffffff" rx="7"/>
+
+  <!-- ==================== LEFT PANEL: PATTERN 1 (OUTBOX + PUB-SUB) ==================== -->
+  <rect x="10" y="10" width="564" height="345" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="10" y="10" width="564" height="30" rx="7" fill="#0f294a"/>
+  <text x="24" y="29" fill="#ffffff" font-size="11.5" font-weight="700">Pattern 1 (Architectural) · Database per Service + Publish–Subscribe (Transactional Outbox)</text>
+
+  <!-- Class: DisruptionSwapService -->
+  <rect x="24" y="54" width="236" height="96" rx="4" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.3"/>
+  <rect x="24" y="54" width="236" height="24" rx="4" fill="#dbeafe"/>
+  <text x="142" y="70" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">DisruptionSwapService</text>
+  <line x1="24" y1="78" x2="260" y2="78" stroke="#1e3a8a" stroke-width="1"/>
+  <text x="32" y="93" fill="#334155" font-size="9">- absenceRepo: AbsenceRepo</text>
+  <text x="32" y="106" fill="#334155" font-size="9">- outboxRepo: OutboxRepository</text>
+  <line x1="24" y1="113" x2="260" y2="113" stroke="#cbd5e1" stroke-width="0.9"/>
+  <text x="32" y="128" fill="#0f172a" font-size="9">+ reportSickAbsence(dto): AbsenceId</text>
+  <text x="32" y="141" fill="#0f172a" font-size="9">+ approveSwap(swapId): SwapResult</text>
+
+  <!-- Class: OutboxEntry -->
+  <rect x="318" y="54" width="240" height="96" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="1.3"/>
+  <rect x="318" y="54" width="240" height="24" rx="4" fill="#fef3c7"/>
+  <text x="438" y="70" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="700">OutboxEvent (disruption_db)</text>
+  <line x1="318" y1="78" x2="558" y2="78" stroke="#d97706" stroke-width="1"/>
+  <text x="326" y="93" fill="#334155" font-size="9">+ event_id: UUID (PK)</text>
+  <text x="326" y="106" fill="#334155" font-size="9">+ event_type: VARCHAR (AbsenceReported)</text>
+  <text x="326" y="119" fill="#334155" font-size="9">+ payload: JSONB</text>
+  <text x="326" y="132" fill="#334155" font-size="9">+ published_at: TIMESTAMPTZ NULL</text>
+  <text x="326" y="144" fill="#64748b" font-size="8.2" font-style="italic">Saved in same PG TX as absence/swap</text>
+
+  <!-- Arrow: DisruptionSwapService -> OutboxEntry -->
+  <line x1="260" y1="102" x2="316" y2="102" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#uml-assoc)"/>
+  <text x="288" y="95" text-anchor="middle" fill="#1d4ed8" font-size="8.2" font-weight="600">writes</text>
+
+  <!-- Class: OutboxRelayWorker -->
+  <rect x="336" y="176" width="204" height="58" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+  <rect x="336" y="176" width="204" height="22" rx="4" fill="#f1f5f9"/>
+  <text x="438" y="191" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">OutboxRelayWorker</text>
+  <line x1="336" y1="198" x2="540" y2="198" stroke="#64748b" stroke-width="0.9"/>
+  <text x="344" y="213" fill="#0f172a" font-size="9">+ pollUnpublished(): List&lt;OutboxEvent&gt;</text>
+  <text x="344" y="226" fill="#0f172a" font-size="9">+ publishToBroker(event): void</text>
+
+  <!-- Arrow: OutboxRelay -> OutboxEntry -->
+  <line x1="438" y1="176" x2="438" y2="152" stroke="#1d4ed8" stroke-width="1.3" marker-end="url(#uml-assoc)"/>
+  <text x="470" y="167" fill="#1d4ed8" font-size="8.2" font-weight="600">polls</text>
+
+  <!-- Interface: IEventBus -->
+  <rect x="24" y="176" width="236" height="58" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <rect x="24" y="176" width="236" height="26" rx="4" fill="#eff6ff"/>
+  <text x="142" y="187" text-anchor="middle" fill="#1d4ed8" font-size="8.2" font-style="italic">«interface»</text>
+  <text x="142" y="198" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="700">IDomainEventBus</text>
+  <line x1="24" y1="202" x2="260" y2="202" stroke="#1d4ed8" stroke-width="0.9"/>
+  <text x="32" y="217" fill="#0f172a" font-size="9">+ publish(topic, event): void</text>
+  <text x="32" y="229" fill="#0f172a" font-size="9">+ subscribe(topic, handler): void</text>
+
+  <!-- Arrow: Relay -> IEventBus -->
+  <line x1="336" y1="205" x2="262" y2="205" stroke="#1d4ed8" stroke-width="1.3" marker-end="url(#uml-assoc)"/>
+  <text x="299" y="199" text-anchor="middle" fill="#1d4ed8" font-size="8.2" font-weight="600">dispatches</text>
+
+  <!-- Concrete: KafkaEventBus -->
+  <rect x="24" y="266" width="236" height="76" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+  <rect x="24" y="266" width="236" height="22" rx="4" fill="#ecfdf5"/>
+  <text x="142" y="281" text-anchor="middle" fill="#065f46" font-size="10" font-weight="700">KafkaEventBus</text>
+  <line x1="24" y1="288" x2="260" y2="288" stroke="#059669" stroke-width="0.9"/>
+  <text x="32" y="303" fill="#334155" font-size="8.8">- brokers: List&lt;String&gt;</text>
+  <text x="32" y="316" fill="#0f172a" font-size="8.8">+ publish(topic, event): Ack</text>
+  <text x="32" y="329" fill="#0f172a" font-size="8.8">+ sendToDlq(event, err): void</text>
+
+  <!-- Concrete Consumer: AssignmentFlaggingConsumer -->
+  <rect x="318" y="266" width="240" height="76" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+  <rect x="318" y="266" width="240" height="22" rx="4" fill="#ecfdf5"/>
+  <text x="438" y="281" text-anchor="middle" fill="#065f46" font-size="10" font-weight="700">AssignmentFlaggingConsumer</text>
+  <line x1="318" y1="288" x2="558" y2="288" stroke="#059669" stroke-width="0.9"/>
+  <text x="326" y="303" fill="#334155" font-size="8.8">- rosterRepo: ILegAssignmentRepo</text>
+  <text x="326" y="316" fill="#0f172a" font-size="8.8">+ onAbsenceReported(evt): void (R08)</text>
+  <text x="326" y="329" fill="#0f172a" font-size="8.8">+ onAircraftSubstituted(evt): void (R10)</text>
+
+  <!-- Realization: KafkaEventBus ..|> IDomainEventBus -->
+  <line x1="142" y1="266" x2="142" y2="236" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#uml-impl)"/>
+  <!-- Assoc: KafkaEventBus -> Consumer -->
+  <line x1="260" y1="304" x2="316" y2="304" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#uml-assoc)"/>
+  <text x="288" y="297" text-anchor="middle" fill="#b45309" font-size="8" font-weight="600">delivers</text>
+
+  <!-- ==================== RIGHT PANEL: PATTERN 2 (GATEWAY + REPOSITORY) ==================== -->
+  <rect x="586" y="10" width="564" height="345" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="586" y="10" width="564" height="30" rx="7" fill="#0f294a"/>
+  <text x="600" y="29" fill="#ffffff" font-size="11.5" font-weight="700">Pattern 2 (Architectural) · API Gateway + Repository Pattern (rostering_db)</text>
+
+  <!-- Class: ApiGatewayRouter -->
+  <rect x="600" y="54" width="232" height="90" rx="4" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.3"/>
+  <rect x="600" y="54" width="232" height="24" rx="4" fill="#dbeafe"/>
+  <text x="716" y="70" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">ApiGatewayAuthFilter</text>
+  <line x1="600" y1="78" x2="832" y2="78" stroke="#1e3a8a" stroke-width="1"/>
+  <text x="608" y="93" fill="#334155" font-size="9">- jwksClient: OidcJwksClient</text>
+  <text x="608" y="106" fill="#334155" font-size="9">- rbacPolicy: RouteRoleMap</text>
+  <line x1="600" y1="113" x2="832" y2="113" stroke="#cbd5e1" stroke-width="0.9"/>
+  <text x="608" y="128" fill="#0f172a" font-size="9">+ verifyJwtAndRole(req): Principal</text>
+  <text x="608" y="139" fill="#0f172a" font-size="9">+ routeToService(req): Response</text>
+
+  <!-- Class: DutyRosterService -->
+  <rect x="892" y="54" width="244" height="90" rx="4" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.3"/>
+  <rect x="892" y="54" width="244" height="24" rx="4" fill="#dbeafe"/>
+  <text x="1014" y="70" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">DutyRosterService</text>
+  <line x1="892" y1="78" x2="1136" y2="78" stroke="#1e3a8a" stroke-width="1"/>
+  <text x="900" y="93" fill="#334155" font-size="9">- assignRepo: ILegAssignmentRepo</text>
+  <text x="900" y="106" fill="#334155" font-size="9">- dutyRepo: IDutyPeriodRepo</text>
+  <line x1="892" y1="113" x2="1136" y2="113" stroke="#cbd5e1" stroke-width="0.9"/>
+  <text x="900" y="128" fill="#0f172a" font-size="9">+ findQualifiedRested(legId): List</text>
+  <text x="900" y="139" fill="#0f172a" font-size="9">+ executeSwap(swapCmd): Result</text>
+
+  <!-- Arrow: Gateway -> Service -->
+  <line x1="832" y1="99" x2="890" y2="99" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#uml-assoc)"/>
+  <text x="861" y="92" text-anchor="middle" fill="#1d4ed8" font-size="8.2" font-weight="600">routes</text>
+
+  <!-- Interface: ILegAssignmentRepository -->
+  <rect x="742" y="170" width="286" height="68" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <rect x="742" y="170" width="286" height="26" rx="4" fill="#eff6ff"/>
+  <text x="885" y="181" text-anchor="middle" fill="#1d4ed8" font-size="8.2" font-style="italic">«interface»</text>
+  <text x="885" y="192" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="700">ILegAssignmentRepository</text>
+  <line x1="742" y1="196" x2="1028" y2="196" stroke="#1d4ed8" stroke-width="0.9"/>
+  <text x="750" y="210" fill="#0f172a" font-size="8.8">+ findActiveByLeg(legId): List&lt;LegAssignment&gt;</text>
+  <text x="750" y="222" fill="#0f172a" font-size="8.8">+ supersedeAndInsert(outId, newAsgn): Int</text>
+  <text x="750" y="234" fill="#0f172a" font-size="8.8">+ flagAffected(crewId, window): Int (R08/R10)</text>
+
+  <!-- Arrow: Service -> Repository Interface -->
+  <path d="M 1014 144 L 1014 157 L 885 157 L 885 168" fill="none" stroke="#1d4ed8" stroke-width="1.3" marker-end="url(#uml-assoc)"/>
+
+  <!-- Concrete 1: PostgresLegAssignmentRepository -->
+  <rect x="600" y="268" width="256" height="74" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+  <rect x="600" y="268" width="256" height="22" rx="4" fill="#ecfdf5"/>
+  <text x="728" y="283" text-anchor="middle" fill="#065f46" font-size="9.8" font-weight="700">PostgresLegAssignmentRepository</text>
+  <line x1="600" y1="290" x2="856" y2="290" stroke="#059669" stroke-width="0.9"/>
+  <text x="608" y="305" fill="#334155" font-size="8.6">- pgPool: PgConnectionPool (rostering_db)</text>
+  <text x="608" y="318" fill="#0f172a" font-size="8.6">+ executes SQL (01_schema / 03_queries)</text>
+  <text x="608" y="331" fill="#0f172a" font-size="8.6">+ translates 23505/23P01 → DomainError</text>
+
+  <!-- Concrete 2: CachedRosterRepository -->
+  <rect x="880" y="268" width="256" height="74" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+  <rect x="880" y="268" width="256" height="22" rx="4" fill="#ecfdf5"/>
+  <text x="1008" y="283" text-anchor="middle" fill="#065f46" font-size="9.8" font-weight="700">CachedRosterRepository (Decorator)</text>
+  <line x1="880" y1="290" x2="1136" y2="290" stroke="#059669" stroke-width="0.9"/>
+  <text x="888" y="305" fill="#334155" font-size="8.6">- redis: RedisClient</text>
+  <text x="888" y="318" fill="#334155" font-size="8.6">- inner: PostgresLegAssignmentRepo</text>
+  <text x="888" y="331" fill="#0f172a" font-size="8.6">+ caches MQ2 open slots (TTL 60s + evict)</text>
+
+  <!-- Realizations to ILegAssignmentRepository -->
+  <path d="M 728 268 L 728 252 L 845 252 L 845 240" fill="none" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#uml-impl)"/>
+  <path d="M 1008 268 L 1008 252 L 925 252 L 925 240" fill="none" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#uml-impl)"/>
+</svg>
