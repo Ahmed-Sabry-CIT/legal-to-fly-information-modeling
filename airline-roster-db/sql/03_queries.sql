@@ -282,6 +282,7 @@ expiring AS (
     SELECT
         cq.crew_member_id,
         cq.crew_qualification_id,
+        cq.qualification_type_id,
         qt.qual_code,
         qt.qual_name,
         qt.qual_category,
@@ -305,6 +306,7 @@ assigned_after AS (
         fl.leg_seq,
         dep.airport_code || ' -> ' || arr.airport_code AS route,
         fl.sched_dep_ts,
+        fl.sched_arr_ts,
         fl.leg_status,
         la.leg_assignment_id,
         la.status AS assignment_status,
@@ -318,8 +320,6 @@ assigned_after AS (
       ON cp.crew_position_id = rp.crew_position_id
     JOIN flight_legs AS fl
       ON fl.flight_leg_id = rp.flight_leg_id
-    JOIN flights AS f
-      ON f.flight_id = fl.flight_id
     JOIN airports AS dep
       ON dep.airport_id = fl.dep_airport_id
     JOIN airports AS arr
@@ -350,13 +350,24 @@ SELECT
 FROM expiring AS e
 JOIN assigned_after AS aa
   ON aa.crew_member_id = e.crew_member_id
- AND (aa.sched_dep_ts AT TIME ZONE 'UTC')::DATE > e.expiry_date
+ AND (aa.sched_arr_ts AT TIME ZONE 'UTC')::DATE > e.expiry_date
 JOIN crew_members AS cm
   ON cm.crew_member_id = e.crew_member_id
 JOIN ranks AS r
   ON r.rank_id = cm.rank_id
 JOIN flights AS f
   ON f.flight_id = aa.flight_id
+WHERE NOT EXISTS (
+    -- Q9: Do not alert when an overlapping ACTIVE renewal of the same type already covers the leg
+    SELECT 1
+    FROM crew_qualifications AS ren
+    WHERE ren.crew_member_id = e.crew_member_id
+      AND ren.qualification_type_id = e.qualification_type_id
+      AND ren.crew_qualification_id <> e.crew_qualification_id
+      AND ren.status = 'ACTIVE'
+      AND ren.issue_date <= (aa.sched_dep_ts AT TIME ZONE 'UTC')::DATE
+      AND ren.expiry_date >= (aa.sched_arr_ts AT TIME ZONE 'UTC')::DATE
+)
 ORDER BY e.expiry_date, cm.crew_member_id, aa.sched_dep_ts;
 
 
@@ -599,7 +610,8 @@ WITH RECURSIVE swap_chain AS (
         si.roster_swap_id,
         si.outgoing_assignment_id,
         si.replacement_assignment_id,
-        1 AS chain_step
+        1 AS chain_step,
+        ARRAY[si.outgoing_assignment_id] AS visited_assignments
     FROM swap_items AS si
     WHERE NOT EXISTS (
         SELECT 1
@@ -607,16 +619,18 @@ WITH RECURSIVE swap_chain AS (
         WHERE prev.replacement_assignment_id = si.outgoing_assignment_id
     )
     UNION ALL
-    -- Recursive part: follow replacement -> next outgoing assignment
+    -- Recursive part: follow replacement -> next outgoing assignment (with cycle guard)
     SELECT
         si.swap_item_id,
         si.roster_swap_id,
         si.outgoing_assignment_id,
         si.replacement_assignment_id,
-        sc.chain_step + 1
+        sc.chain_step + 1,
+        sc.visited_assignments || si.outgoing_assignment_id
     FROM swap_chain AS sc
     JOIN swap_items AS si
       ON si.outgoing_assignment_id = sc.replacement_assignment_id
+    WHERE NOT (si.outgoing_assignment_id = ANY(sc.visited_assignments))
 )
 SELECT
     rs.swap_ref,
@@ -790,8 +804,7 @@ crew_duty AS (
 crew_legs AS (
     SELECT
         dp.crew_member_id,
-        COUNT(*) AS leg_assignment_count,
-        COUNT(*) FILTER (WHERE fl.leg_status = 'COMPLETED') AS completed_leg_count
+        COUNT(*) AS leg_assignment_count
     FROM leg_assignments AS la
     JOIN duty_periods AS dp
       ON dp.duty_period_id = la.duty_period_id
@@ -799,7 +812,9 @@ crew_legs AS (
       ON rp.required_position_id = la.required_position_id
     JOIN flight_legs AS fl
       ON fl.flight_leg_id = rp.flight_leg_id
+    CROSS JOIN params AS p
     WHERE la.status IN ('ACTIVE', 'COMPLETED')
+      AND (fl.sched_dep_ts AT TIME ZONE 'UTC')::DATE BETWEEN p.window_start AND p.window_end
     GROUP BY dp.crew_member_id
 ),
 rank_rollup AS (

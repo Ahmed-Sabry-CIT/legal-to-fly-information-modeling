@@ -10,7 +10,7 @@ flowchart TB
     direction TB
     A0["UNF — ROSTER_RAW<br/>repeating leg_1..leg_n group<br/>qualifications list in one cell"]
     A1["1NF — ROSTER_1NF, CREW_QUAL_1NF<br/>one leg per row, one credential per row<br/>atomic values only"]
-    A2["2NF — CREW, FLIGHT_LEG, DUTY, ASSIGNMENT, CREW_QUAL<br/>remove partial dependencies on crew_no and on leg key"]
+    A2["2NF — CREW, FLIGHT_LEG, DUTY, ASSIGNMENT, QUAL_TYPE, CREW_QUAL<br/>remove partial dependencies on crew_no, qual_code, and leg key"]
     A3["3NF — ranks, bases, airports, crew_members<br/>flights, flight_legs, aircraft_types, crew_positions<br/>required_positions, duty_periods, leg_assignments<br/>qualification_types, crew_qualifications"]
     A0 -->|"1NF: remove repeating groups"| A1
     A1 -->|"2NF: split by part of the key"| A2
@@ -28,7 +28,7 @@ flowchart TB
     B2 -->|"3NF: remove transitive dependencies"| B3
   end
 
-  A3 --> MERGE["Conceptual model — 16 relations in 3NF<br/>every determinant is a candidate key<br/>lossless join on candidate keys"]
+  A3 --> MERGE["Conceptual + Logical 3NF Model — 17 relations<br/>16 conceptual entities + rank_position_eligibilities (M:N)<br/>every determinant is a candidate key · lossless join"]
   B3 --> MERGE
   MERGE --> DOC["Proof and step tables: docs/normalization.md<br/>Crow's Foot model: docs/diagrams/er_conceptual.svg"]
 

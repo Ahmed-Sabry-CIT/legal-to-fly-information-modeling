@@ -1,0 +1,86 @@
+%% Legal to Fly — Test Data Dependency & Insertion Order DAG (17 Tables, 5 Tiers)
+%% Author: Ahmed Sabry Hamza Heikal (931230030) — Test Data Curation & Edge-Case Seeding Lead
+%% Aligned to locked 17-table Gate 2 PostgreSQL schema (sql/01_schema.sql + sql/02_seed_data.sql)
+%% Render: npx -y -p @mermaid-js/mermaid-cli mmdc -i test_data_dependency_dag.mmd -o "../Test Data Dependency & Insertion Order DAG.png" -b white -s 2
+%%{init: {"theme":"base","themeVariables":{"background":"#FFFFFF","primaryColor":"#F8FAFC","primaryBorderColor":"#334155","primaryTextColor":"#334155","lineColor":"#334155","clusterBkg":"#F8FAFC","clusterBorder":"#334155","edgeLabelBackground":"#FFFFFF"}}}%%
+flowchart TB
+  accTitle: Test Data Dependency and Insertion Order DAG
+  accDescr: Topological five-tier foreign-key insertion order across all seventeen 3NF tables in sql/02_seed_data.sql, showing exact verified row counts and identity sequence synchronization.
+
+  RESET["0. Idempotent Teardown<br/>TRUNCATE ... RESTART IDENTITY CASCADE<br/>(All 17 tables in reverse dependency order)"]
+
+  subgraph T1["Tier 1 — Zero Foreign Keys (Independent Lookup & Header Tables)"]
+    direction LR
+    RANKS["1. ranks<br/>9 rows"]
+    AIRPORTS["2. airports<br/>15 rows"]
+    POS["3. crew_positions<br/>9 rows"]
+    AC["4. aircraft_types<br/>15 rows"]
+    FLIGHTS["5. flights<br/>17 rows"]
+    SWAPS["16. roster_swaps<br/>6 rows"]
+  end
+
+  subgraph T2["Tier 2 — Depends on Tier 1"]
+    direction LR
+    BASES["6. bases<br/>5 rows"]
+    RPE["7. rank_position_eligibilities<br/>14 rows (Composite PK)"]
+    QTYPES["8. qualification_types<br/>15 rows"]
+    LEGS["9. flight_legs<br/>20 rows"]
+  end
+
+  subgraph T3["Tier 3 — Depends on Tier 2"]
+    direction LR
+    CREW["10. crew_members<br/>20 rows (19 active, 1 inactive)"]
+    REQPOS["11. required_positions<br/>80 rows"]
+  end
+
+  subgraph T4["Tier 4 — Depends on Tier 3"]
+    direction LR
+    CQUAL["12. crew_qualifications<br/>59 rows"]
+    DUTY["13. duty_periods<br/>84 rows (GiST no-overlap)"]
+  end
+
+  subgraph T5["Tier 5 — Operational Roster, Live R08 Auto-Flagging & Swap Audit"]
+    direction LR
+    ASGN["14. leg_assignments<br/>78 rows (75 ACTIVE, 2 SUPERSEDED, 1 FLAGGED)"]
+    ABS["15. absences<br/>15 rows (inserted AFTER assignments -> R08 flags #27)"]
+    SITEMS["17. swap_items<br/>6 rows (chained v1 -> v2 -> v3)"]
+  end
+
+  SYNC["18. Identity Sequence Sync<br/>SELECT setval(pg_get_serial_sequence(...), MAX(id)) across all 16 IDENTITY PKs · COMMIT"]
+
+  RESET --> T1
+
+  AIRPORTS -->|"airport_id"| BASES
+  RANKS -->|"rank_id"| RPE
+  POS -->|"crew_position_id"| RPE
+  AC -->|"aircraft_type_id (NULL for MED/LANG)"| QTYPES
+  FLIGHTS -->|"flight_id"| LEGS
+  AIRPORTS -->|"dep/arr_airport_id"| LEGS
+  AC -->|"aircraft_type_id"| LEGS
+
+  RANKS -->|"rank_id"| CREW
+  BASES -->|"home_base_id"| CREW
+  LEGS -->|"flight_leg_id"| REQPOS
+  POS -->|"crew_position_id"| REQPOS
+
+  CREW -->|"crew_member_id"| CQUAL
+  QTYPES -->|"qualification_type_id"| CQUAL
+  CREW -->|"crew_member_id"| DUTY
+
+  DUTY -->|"duty_period_id"| ASGN
+  REQPOS -->|"required_position_id"| ASGN
+  CREW -->|"crew_member_id"| ABS
+  ASGN -.->|"R08 AFTER INSERT trigger flags #27"| ABS
+  SWAPS -->|"roster_swap_id"| SITEMS
+  ASGN -->|"outgoing / replacement_assignment_id"| SITEMS
+
+  ASGN --> SYNC
+  ABS --> SYNC
+  SITEMS --> SYNC
+
+  classDef ctrl fill:#FFFFFF,stroke:#2563EB,stroke-width:2px,color:#334155;
+  classDef tbl fill:#FFFFFF,stroke:#334155,stroke-width:1.5px,color:#334155;
+  classDef assoc fill:#F8FAFC,stroke:#2563EB,stroke-width:2px,color:#334155;
+  class RESET,SYNC ctrl;
+  class RANKS,AIRPORTS,POS,AC,FLIGHTS,SWAPS,BASES,QTYPES,LEGS,CREW,REQPOS,CQUAL,DUTY,ABS tbl;
+  class RPE,ASGN,SITEMS assoc;

@@ -790,15 +790,20 @@ BEGIN
         RETURN OLD;
     END IF;
 
-    IF TG_OP = 'UPDATE' AND NEW.roster_swap_id IS DISTINCT FROM OLD.roster_swap_id THEN
+    IF TG_OP = 'UPDATE' THEN
         SELECT rs.status
           INTO v_swap_status
           FROM roster_swaps AS rs
          WHERE rs.roster_swap_id = OLD.roster_swap_id;
 
-        IF v_swap_status = 'APPROVED' THEN
+        IF v_swap_status = 'APPROVED'
+           AND (
+               NEW.roster_swap_id IS DISTINCT FROM OLD.roster_swap_id
+               OR NEW.outgoing_assignment_id IS DISTINCT FROM OLD.outgoing_assignment_id
+               OR NEW.replacement_assignment_id IS DISTINCT FROM OLD.replacement_assignment_id
+           ) THEN
             RAISE EXCEPTION
-                'R09 violation: cannot detach swap_item_id % from APPROVED roster_swap_id %.',
+                'R09 violation: cannot modify swap_item_id % belonging to APPROVED roster_swap_id %.',
                 OLD.swap_item_id, OLD.roster_swap_id
                 USING ERRCODE = '23514';
         END IF;
@@ -886,6 +891,13 @@ BEGIN
         RETURN OLD;
     END IF;
 
+    IF OLD.status = 'APPROVED' AND NEW.status IS DISTINCT FROM 'APPROVED' THEN
+        RAISE EXCEPTION
+            'R09 violation: cannot change status of APPROVED roster_swap_id % to % (approved swaps are immutable).',
+            OLD.roster_swap_id, NEW.status
+            USING ERRCODE = '23514';
+    END IF;
+
     IF NEW.status = 'APPROVED' AND OLD.status IS DISTINCT FROM 'APPROVED' THEN
         SELECT COUNT(*)
           INTO v_item_count
@@ -958,7 +970,7 @@ BEGIN
        AND rp.flight_leg_id = fl.flight_leg_id
        AND dp.crew_member_id = NEW.crew_member_id
        AND la.status = 'ACTIVE'
-       AND fl.leg_status NOT IN ('COMPLETED', 'CANCELLED')
+       AND fl.leg_status NOT IN ('DEPARTED', 'COMPLETED', 'CANCELLED')
        AND tstzrange(fl.sched_dep_ts, fl.sched_arr_ts, '[)')
            && tstzrange(NEW.start_ts, NEW.end_ts, '[)');
 
@@ -1086,22 +1098,30 @@ CREATE TRIGGER trg_duty_periods_window_change_flag
     EXECUTE FUNCTION fn_trg_duty_periods_window_change_flag();
 
 -- ----------------------------------------------------------------------------
--- Trigger 5c (R10): Credential revocation, suspension, or shortened validity
--- automatically flags affected future ACTIVE leg assignments unless another
--- overlapping ACTIVE credential of the same required type covers the leg (Q9).
+-- Trigger 5c (R10): Credential revocation, suspension, deletion, or shortened
+-- validity automatically flags affected future ACTIVE leg assignments unless
+-- another overlapping ACTIVE credential of the same required type covers the
+-- leg (Q9).
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_trg_crew_qualifications_change_flag()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
 DECLARE
+    v_target_crew_id   INTEGER;
+    v_target_qtype_id  INTEGER;
     v_qual_category    VARCHAR(20);
     v_aircraft_type_id INTEGER;
 BEGIN
+    -- Evaluate OLD owner/type (covers DELETE as well as UPDATE of owner, type,
+    -- status, issue_date, or expiry_date; when unchanged OLD = NEW).
+    v_target_crew_id  := OLD.crew_member_id;
+    v_target_qtype_id := OLD.qualification_type_id;
+
     SELECT qt.qual_category, qt.aircraft_type_id
       INTO v_qual_category, v_aircraft_type_id
       FROM qualification_types AS qt
-     WHERE qt.qualification_type_id = NEW.qualification_type_id;
+     WHERE qt.qualification_type_id = v_target_qtype_id;
 
     IF v_qual_category = 'TYPE_RATING' THEN
         UPDATE leg_assignments AS la
@@ -1114,9 +1134,9 @@ BEGIN
            AND la.required_position_id = rp.required_position_id
            AND rp.crew_position_id = cp.crew_position_id
            AND rp.flight_leg_id = fl.flight_leg_id
-           AND dp.crew_member_id = NEW.crew_member_id
+           AND dp.crew_member_id = v_target_crew_id
            AND la.status = 'ACTIVE'
-           AND fl.leg_status NOT IN ('COMPLETED', 'CANCELLED')
+           AND fl.leg_status NOT IN ('DEPARTED', 'COMPLETED', 'CANCELLED')
            AND cp.requires_type_rating = TRUE
            AND fl.aircraft_type_id = v_aircraft_type_id
            AND NOT EXISTS (
@@ -1124,7 +1144,7 @@ BEGIN
                  FROM crew_qualifications AS cq
                  JOIN qualification_types AS qt
                    ON qt.qualification_type_id = cq.qualification_type_id
-                WHERE cq.crew_member_id = NEW.crew_member_id
+                WHERE cq.crew_member_id = v_target_crew_id
                   AND cq.status = 'ACTIVE'
                   AND qt.qual_category = 'TYPE_RATING'
                   AND qt.aircraft_type_id = fl.aircraft_type_id
@@ -1140,15 +1160,15 @@ BEGIN
          WHERE la.duty_period_id = dp.duty_period_id
            AND la.required_position_id = rp.required_position_id
            AND rp.flight_leg_id = fl.flight_leg_id
-           AND dp.crew_member_id = NEW.crew_member_id
+           AND dp.crew_member_id = v_target_crew_id
            AND la.status = 'ACTIVE'
-           AND fl.leg_status NOT IN ('COMPLETED', 'CANCELLED')
+           AND fl.leg_status NOT IN ('DEPARTED', 'COMPLETED', 'CANCELLED')
            AND NOT EXISTS (
                SELECT 1
                  FROM crew_qualifications AS cq
                  JOIN qualification_types AS qt
                    ON qt.qualification_type_id = cq.qualification_type_id
-                WHERE cq.crew_member_id = NEW.crew_member_id
+                WHERE cq.crew_member_id = v_target_crew_id
                   AND cq.status = 'ACTIVE'
                   AND qt.qual_category = 'MEDICAL'
                   AND cq.issue_date <= (fl.sched_dep_ts AT TIME ZONE 'UTC')::DATE
@@ -1156,12 +1176,16 @@ BEGIN
            );
     END IF;
 
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
+
     RETURN NEW;
 END;
 $$;
 
 CREATE TRIGGER trg_crew_qualifications_change_flag
-    AFTER UPDATE OF status, issue_date, expiry_date
+    AFTER UPDATE OF crew_member_id, qualification_type_id, status, issue_date, expiry_date OR DELETE
     ON crew_qualifications
     FOR EACH ROW
     EXECUTE FUNCTION fn_trg_crew_qualifications_change_flag();
@@ -1270,6 +1294,7 @@ DECLARE
     v_aircraft_type_id   INTEGER;
     v_sched_dep_ts       TIMESTAMPTZ;
     v_sched_arr_ts       TIMESTAMPTZ;
+    v_leg_status         VARCHAR(16);
     v_dep_date_utc       DATE;
     v_arr_date_utc       DATE;
     v_ok                 BOOLEAN;
@@ -1287,9 +1312,9 @@ BEGIN
     END IF;
 
     SELECT rp.flight_leg_id, rp.crew_position_id, cp.requires_type_rating,
-           fl.aircraft_type_id, fl.sched_dep_ts, fl.sched_arr_ts
+           fl.aircraft_type_id, fl.sched_dep_ts, fl.sched_arr_ts, fl.leg_status
       INTO v_flight_leg_id, v_crew_position_id, v_requires_rating,
-           v_aircraft_type_id, v_sched_dep_ts, v_sched_arr_ts
+           v_aircraft_type_id, v_sched_dep_ts, v_sched_arr_ts, v_leg_status
       FROM required_positions AS rp
       JOIN crew_positions AS cp
         ON cp.crew_position_id = rp.crew_position_id
@@ -1311,6 +1336,14 @@ BEGIN
         v_crew_is_active,
         (CASE WHEN v_crew_is_active THEN 'Crew member employment status is active.'
               ELSE 'Crew member is inactive (is_active = FALSE) and cannot be rostered.' END)::TEXT;
+
+    -- Check 0b: R01 Assignable Flight Leg Status
+    v_ok := (v_leg_status NOT IN ('CANCELLED', 'COMPLETED'));
+    RETURN QUERY SELECT
+        'R01_LEG_ACTIVE'::VARCHAR(16),
+        v_ok,
+        (CASE WHEN v_ok THEN 'Flight leg is open for assignment.'
+              ELSE 'Flight leg is CANCELLED or COMPLETED and cannot accept new assignments.' END)::TEXT;
 
     -- Check 1: R05 Rank-to-Position Eligibility
     SELECT EXISTS (

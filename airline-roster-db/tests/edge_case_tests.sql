@@ -18,7 +18,7 @@ SET TIME ZONE 'UTC';
 BEGIN;
 
 -- ============================================================================
--- TEST 1: Row-count verification (>= 15 rows for core entities)
+-- TEST 1: Row-count verification across all 17 tables (>= 15 for core entities)
 -- ============================================================================
 SELECT table_name, row_count
 FROM (
@@ -35,6 +35,7 @@ FROM (
     SELECT 'qualification_types',                        COUNT(*)              FROM qualification_types        UNION ALL
     SELECT 'ranks',                                      COUNT(*)              FROM ranks                      UNION ALL
     SELECT 'crew_positions',                             COUNT(*)              FROM crew_positions             UNION ALL
+    SELECT 'rank_position_eligibilities',                COUNT(*)              FROM rank_position_eligibilities UNION ALL
     SELECT 'bases',                                      COUNT(*)              FROM bases                      UNION ALL
     SELECT 'roster_swaps',                               COUNT(*)              FROM roster_swaps               UNION ALL
     SELECT 'swap_items',                                 COUNT(*)              FROM swap_items
@@ -165,9 +166,10 @@ JOIN leg_assignments la ON la.duty_period_id = dp.duty_period_id
 JOIN required_positions rp ON rp.required_position_id = la.required_position_id
 JOIN flight_legs fl ON fl.flight_leg_id = rp.flight_leg_id
 WHERE cq.status = 'ACTIVE'
-  AND cq.expiry_date BETWEEN DATE '2026-12-12' AND DATE '2027-01-11'
+  AND cq.expiry_date > DATE '2026-12-12'
+  AND cq.expiry_date <= DATE '2027-01-11'
   AND la.status IN ('ACTIVE', 'FLAGGED', 'COMPLETED')
-  AND (fl.sched_dep_ts AT TIME ZONE 'UTC')::DATE > cq.expiry_date
+  AND (fl.sched_arr_ts AT TIME ZONE 'UTC')::DATE > cq.expiry_date
 ORDER BY cm.crew_member_id;
 
 -- 7b. Engineered rest gap < 12h in the seed: crew 7 before Leg 3.

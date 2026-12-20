@@ -81,7 +81,7 @@ INSERT INTO airports (airport_id, airport_code, airport_name, timezone_name) VAL
 (14, 'MAD', 'Adolfo Suarez Madrid-Barajas Airport',  'Europe/Madrid'),
 (15, 'HND', 'Tokyo Haneda International Airport',    'Asia/Tokyo');
 
--- 3. CREW POSITIONS (10 assignable onboard roles)
+-- 3. CREW POSITIONS (9 assignable onboard roles)
 INSERT INTO crew_positions (crew_position_id, position_code, position_name, requires_type_rating) VALUES
 (1,  'CPT', 'Captain',                 TRUE),
 (2,  'SFO', 'Senior First Officer',    TRUE),
@@ -456,11 +456,11 @@ INSERT INTO duty_periods (duty_period_id, crew_member_id, report_ts, release_ts,
 -- TIER 5 — DEPENDS ON TIER 4
 -- ============================================================================
 
--- 15. LEG ASSIGNMENTS (78 versioned placements)
+-- 14. LEG ASSIGNMENTS (78 versioned placements)
 -- Leg 1 CPT shows chained swap lineage: assignment 1 (v1, SUPERSEDED)
 --   -> assignment 2 (v2, SUPERSEDED) -> assignment 3 (v3, ACTIVE).
 -- Assignment 27 (crew 15, Leg 6 FA) starts ACTIVE and is auto-flagged by the
---   absence trigger when ABS-2026-001 is inserted above.
+--   absence trigger when ABS-2026-001 is inserted below.
 INSERT INTO leg_assignments (leg_assignment_id, duty_period_id, required_position_id, assignment_version, status) VALUES
 -- Leg 1
 (1,  1,  1,  1, 'SUPERSEDED'),
@@ -560,7 +560,7 @@ INSERT INTO leg_assignments (leg_assignment_id, duty_period_id, required_positio
 (77, 70, 75, 1, 'ACTIVE'),
 (78, 71, 76, 1, 'ACTIVE');
 
--- 14. ABSENCES (15 records; inserted AFTER assignments so R08 trigger flags crew 15)
+-- 15. ABSENCES (15 records; inserted AFTER assignments so R08 trigger flags crew 15)
 INSERT INTO absences (crew_member_id, absence_type, start_ts, end_ts, report_ref) VALUES
 (15, 'SICK',     TIMESTAMPTZ '2026-12-14 00:00:00+00', TIMESTAMPTZ '2026-12-15 23:59:00+00', 'ABS-2026-001'),
 (20, 'VACATION', TIMESTAMPTZ '2026-12-01 00:00:00+00', TIMESTAMPTZ '2026-12-31 23:59:00+00', 'ABS-2026-002'),

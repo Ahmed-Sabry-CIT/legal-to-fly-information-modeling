@@ -37,7 +37,7 @@ To support full database-level and query-level compliance without breaking compa
 
 | Table | Operational Attribute Added | Type & Default | Business Rule Justification |
 | --- | --- | --- | --- |
-| `airports` | `timezone_name` | `VARCHAR(64) NOT NULL DEFAULT 'UTC'` | Supports local cutoff interpretation for date-only expiries (Q8, `R04`, `R06`). |
+| `airports` | `timezone_name` | `VARCHAR(64) NOT NULL DEFAULT 'UTC'` | Stores IANA airport timezone metadata for future local-cutoff interpretation (Q8) and CR-3 timezone-crossing rest rules; baseline `R04`/`R06` triggers and queries compare UTC dates pending client Q8 confirmation. |
 | `crew_members` | `is_active` | `BOOLEAN NOT NULL DEFAULT TRUE` | Enables soft retirement without deleting historical audit records (`ON DELETE RESTRICT`). |
 | `crew_positions` | `requires_type_rating` | `BOOLEAN NOT NULL DEFAULT TRUE` | Distinguishes positions requiring an aircraft type rating during `R04` eligibility checks. |
 | `qualification_types` | `qual_category` | `VARCHAR(20) NOT NULL` | Enforces Relationship #7 via DDL `CHECK`: `'TYPE_RATING'` requires `aircraft_type_id IS NOT NULL`; `'MEDICAL'` / `'LANGUAGE'` require `aircraft_type_id IS NULL`. |

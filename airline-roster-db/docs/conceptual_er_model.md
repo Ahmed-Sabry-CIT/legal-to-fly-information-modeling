@@ -73,7 +73,7 @@ by a `UNIQUE` constraint, as stated in the requirements document.
 | 1 | `ranks` — `crew_members` | 1 : 0..* | Each rank may classify zero or more crew members. Each crew member must have exactly one rank. |
 | 2 | `airports` — `bases` | 1 : 0..* | Each airport may host zero or more bases. Each base must be located at exactly one airport. |
 | 3 | `bases` — `crew_members` | 1 : 0..* | Each base may be the home base of zero or more crew members. Each crew member must have exactly one home base. |
-| 4 | `ranks` — `crew_positions` | 1 : 0..* | Each rank may qualify for zero or more positions. Each position may accept zero or more ranks. |
+| 4 | `ranks` — `crew_positions` | 0..* : 0..* | Each rank may qualify for zero or more positions. Each position may accept zero or more ranks (resolved in the logical schema by the associative table `rank_position_eligibilities`). |
 | 5 | `crew_members` — `crew_qualifications` | 1 : 0..* | Each crew member may hold zero or more credential records. Each credential record must belong to exactly one crew member. |
 | 6 | `qualification_types` — `crew_qualifications` | 1 : 0..* | Each qualification type may categorize zero or more credential records. Each credential record must have exactly one qualification type. |
 | 7 | `aircraft_types` — `qualification_types` | 0..1 : 0..* | Each aircraft type may have zero or more associated qualification types. Each qualification type may reference zero or one aircraft type, and a type rating must reference one. |
@@ -89,7 +89,7 @@ by a `UNIQUE` constraint, as stated in the requirements document.
 | 17 | `crew_members` — `absences` | 1 : 0..* | Each crew member may report zero or more absences. Each absence must concern exactly one crew member. |
 | 18 | `roster_swaps` — `swap_items` | 1 : 1..* | Each submitted swap must contain one or more swap items. Each swap item must belong to exactly one swap. |
 | 19 | `leg_assignments` — `swap_items` (outgoing) | 1 : 0..* | Each assignment version may be outgoing in zero or more swap items. Each swap item must reference exactly one outgoing assignment version. |
-| 20 | `leg_assignments` — `swap_items` (replacement) | 0..1 : 0..* | Each assignment version may be the replacement of zero or one swap item. Each swap item may reference zero or one replacement and must reference one after approval. |
+| 20 | `leg_assignments` — `swap_items` (replacement) | 0..1 : 0..1 | Each assignment version may be the replacement of zero or one swap item. Each swap item may reference zero or one replacement and must reference one after approval. |
 
 ## 5. Weak entity resolution
 
@@ -103,7 +103,7 @@ Two entities have no identity of their own.
 `flight_legs`, `required_positions` and `crew_qualifications` also depend on an owner for identity.
 The model promotes each one to its own relation with a surrogate key, because other relations
 reference it directly. This is the standard upgrade of a weak entity when it takes part in many
-relationships. See section 6 of the weak entity diagram.
+relationships. See Part 3 of the weak entity and ternary resolution diagram.
 
 ## 6. Ternary and associative relationship resolution
 
@@ -125,8 +125,10 @@ Why the associative entity is necessary:
 - A swap changes a placement, not a crew member. `swap_items` points to assignment versions, so the
   audit trail survives.
 
-Constraint: at most one active placement per crew member and leg. Enforce this with a partial unique
-index on `leg_assignments` joined to `required_positions`. This is the `R05` staffing rule.
+Constraint: at most one active placement per crew member and leg. Because PostgreSQL forbids
+cross-table joins inside `CREATE UNIQUE INDEX`, this invariant is enforced in the physical DDL
+by a `BEFORE INSERT OR UPDATE` trigger (`trg_leg_assignments_unique_active_crew_leg`, raising
+`SQLSTATE 23505`) while keeping `leg_assignments` in strict 3NF. This is the `R05` staffing rule.
 
 ## 7. Where each business rule lives
 
@@ -138,7 +140,7 @@ The enforcement layer matrix from the requirements document maps onto this model
 | R02 · Rest and overlap | `duty_periods` interval per crew member | Exclusion constraint plus transactional check |
 | R03 · Cumulative duty | `duty_periods` report and release timestamps | Transactional calculation against the duty policy |
 | R04 · Credentials | `crew_qualifications` dates against `flight_legs` times | Transactional check; query for 30-day expiry alerts |
-| R05 · Staffing and rank | `required_positions` against `leg_assignments` | Partial unique index plus transactional headcount check |
+| R05 · Staffing and rank | `required_positions` against `leg_assignments`, plus `rank_position_eligibilities` | `BEFORE` uniqueness trigger (`23505`) plus transactional rank/headcount check |
 | R06 · Duty coverage | `leg_assignments` to `required_positions` to `flight_legs` inside the duty window | Foreign keys plus transactional time check |
 | R07 · Home base | `crew_members.home_base_id` against leg airports | Transactional validation against the base policy |
 | R08 · Sick calls | `absences` overlap with future `leg_assignments` | Save and flag in one transaction |

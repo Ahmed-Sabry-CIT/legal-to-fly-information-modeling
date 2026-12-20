@@ -48,8 +48,12 @@ legal-to-fly-information-modeling/
         ├── ddl_verification_tests.sql        # Rolled-back DDL/trigger verification suite (T01–T24)
         └── edge_case_tests.sql               # Boundary + negative tests on the 17-table schema (rolled back)
 
-🧩 Conceptual Model & Normalization
- * Conceptual E-R model: `airline-roster-db/docs/conceptual_er_model.md` — 16 entities, keys, cardinalities, weak and associative entities, rule mapping.
+📋 Requirements Analysis & Business Rules (Kickoff — Youssef Mohamed Ahmed Mahmoud, ID 931230373)
+ * Requirements Specification: `airline-roster-db/docs/requirements_analysis.md` — Plain-language problem formulation, 12 client interview questions (`Q1`–`Q12`), modeling assumptions, 16 entity definitions, 20 formal two-sentence relationship rules, business rule enforcement matrix (`R01`–`R10`), and rejected design alternatives.
+ * Diagrams (SVG in `docs/diagrams/`): `use_case_diagram.svg`, `rule_enforcement_matrix.svg`, `cardinality_sentence_map.svg`.
+
+🧩 Conceptual Model & Normalization (Gate 1 — Saeed Nadeem Saeed Shaarawy, ID 931230139)
+ * Conceptual E-R model: `airline-roster-db/docs/conceptual_er_model.md` — 16 conceptual entities (17 physical 3NF tables after resolving M:N `ranks` ↔ `crew_positions`), keys, cardinalities, weak and associative entities, rule mapping.
  * Normalization proof: `airline-roster-db/docs/normalization.md` — UNF to 3NF on the Monthly Crew Roster Sheet and the Flight Leg Qualification Matrix.
  * Diagrams (SVG + Mermaid source in `docs/diagrams/src/`): `er_conceptual.svg`, `normalization_transformation.svg`, `weak_entity_resolution.svg`.
 
@@ -67,13 +71,13 @@ legal-to-fly-information-modeling/
  * Seed Data Alignment: `airline-roster-db/sql/02_seed_data.sql` reconciled to the 17-table Gate 2 schema (idempotent, preserves all engineered edge cases: <12h rest, 30-day expiry, unfilled positions, chained swaps, sick-call auto-flag, home-base mismatches, monthly hour violations).
  * Diagrams (SVG + Mermaid source in `docs/diagrams/src/`): `query_join_relational_algebra_flow.svg`, `roster_change_rule_validation_sequence.svg`, `rest_window_expiry_interval_logic.svg`.
 
-🧪 Test Data & Edge-Case Diagrams (Day 8 — boundary seeding)
- * `airline-roster-db/docs/diagrams/Test Data Dependency & Insertion Order DAG.png` — FK-safe insertion order for the seed script.
+🧪 Test Data Curation & Edge-Case Diagrams (Gate 3 — Ahmed Sabry Hamza Heikal, ID 931230030)
+ * `airline-roster-db/docs/diagrams/Test Data Dependency & Insertion Order DAG.png` (+ Mermaid source `docs/diagrams/src/test_data_dependency_dag.mmd`) — FK-safe 5-tier insertion order across all 17 tables with verified seed row counts.
  * `airline-roster-db/docs/diagrams/temporal_timeline_overlap_test_cases.svg` (+ Mermaid source in `docs/diagrams/src/`) — rest-gap boundary cases (≥ 12h pass / < 12h fail), half-open interval overlap tests, and 30-day qualification expiry windows.
- * `airline-roster-db/docs/diagrams/Roster Swap & Absence State Lifecycle Diagram (UML State Machine).png` — swap and absence state lifecycles.
+ * `airline-roster-db/docs/diagrams/Roster Swap & Absence State Lifecycle Diagram (UML State Machine).png` (+ Mermaid source `docs/diagrams/src/roster_swap_absence_lifecycle.mmd`) — UML 2.5 swap, assignment, and absence state lifecycles aligned to the 17-table schema.
 
 📚 Documentation Integration, Problems Log & Defense Readiness (Day 17 — Mostafa Makkawy Mohamed, ID 931250616)
- * Solution Document (final assembly): `airline-roster-db/docs/solution_document.pdf` (+ source `solution_document.md`) — integrates all four deliverables, attribution table, verification evidence, surprise change matrix and defense walkthrough (19 pages).
+ * Solution Document (final assembly): `airline-roster-db/docs/solution_document.pdf` (+ source `solution_document.md`) — integrates all four deliverables, attribution table, verification evidence, surprise change matrix and defense walkthrough (16 pages).
  * Problems Faced Log: `airline-roster-db/docs/problems_faced_log.md` — 7 genuine engineering entries (`P1`–`P7`) with what went wrong, root cause, fix and lesson learned.
  * Defense Readiness Pack: `airline-roster-db/docs/defense_readiness.md` — Surprise Change Request impact matrix (`CR-1`–`CR-5`) and dry-run oral Q&A for all 6 members.
  * End-to-End Reproduction: `airline-roster-db/outputs/e2e_reproduction_log.txt` — full build from an empty database on 19 Dec 2026: 17 tables, 8 triggers, 10 functions, 21 FKs; seed idempotent; 9/9 queries with row counts `3, 15, 3, 2, 2, 6, 63, 9, 1`; DDL suite `T01`–`T24` passed; edge-case suite passed; **ALL CHECKS PASSED**. Reproduce with `bash airline-roster-db/tests/run_full_pipeline.sh` (or run each SQL file listed below).
